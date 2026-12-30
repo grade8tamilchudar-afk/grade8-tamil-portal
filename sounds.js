@@ -2,12 +2,14 @@
 const PortalAudio = (() => {
   let ctx = null;
   let sfxEnabled = true;
+  let bgmEnabled = true;
   let bgmTimer = null;
   let bgmStep = 0;
 
   function ensureCtx() {
     if (!ctx) {
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return null;
       ctx = new AudioCtx();
     }
     if (ctx.state === 'suspended') {
@@ -16,25 +18,40 @@ const PortalAudio = (() => {
     return ctx;
   }
 
+  function unlock() {
+    const ac = ensureCtx();
+    if (!ac) return null;
+    if (ac.state === 'suspended') {
+      ac.resume().catch(() => {});
+    }
+    return ac;
+  }
+
   function tone(freq, duration, type = 'sine', gainVal = 0.08, delay = 0) {
     if (!sfxEnabled) return;
-    const ac = ensureCtx();
-    const now = ac.currentTime + delay;
-    const osc = ac.createOscillator();
-    const gain = ac.createGain();
+    const ac = unlock();
+    if (!ac) return;
 
-    osc.type = type;
-    osc.frequency.setValueAtTime(freq, now);
+    try {
+      const now = ac.currentTime + delay;
+      const osc = ac.createOscillator();
+      const gain = ac.createGain();
 
-    gain.gain.setValueAtTime(0.0001, now);
-    gain.gain.exponentialRampToValueAtTime(gainVal, now + 0.015);
-    gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
 
-    osc.connect(gain);
-    gain.connect(ac.destination);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(gainVal, now + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
 
-    osc.start(now);
-    osc.stop(now + duration + 0.02);
+      osc.connect(gain);
+      gain.connect(ac.destination);
+
+      osc.start(now);
+      osc.stop(now + duration + 0.02);
+    } catch (_) {
+      // Ignore Web Audio errors on restricted devices
+    }
   }
 
   const tracks = {
@@ -49,7 +66,9 @@ const PortalAudio = (() => {
       tone(880, 0.22, 'sine', 0.09, 0.1);
     },
     rankup: () => {
-      [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(f, 0.16, 'triangle', 0.09, i * 0.1));
+      [523.25, 659.25, 783.99, 1046.5].forEach((f, i) =>
+        tone(f, 0.16, 'triangle', 0.09, i * 0.1)
+      );
     },
     error: () => {
       tone(220, 0.16, 'sawtooth', 0.07, 0);
@@ -57,14 +76,18 @@ const PortalAudio = (() => {
     },
     // Activity-specific tracks
     L1_Party_Speedrun: () => {
-      [659.25, 783.99, 987.77].forEach((f, i) => tone(f, 0.09, 'square', 0.045, i * 0.07));
+      [659.25, 783.99, 987.77].forEach((f, i) =>
+        tone(f, 0.09, 'square', 0.045, i * 0.07)
+      );
     },
     L1_Future_Boss: () => {
       tone(146.83, 0.18, 'sawtooth', 0.07, 0);
       tone(293.66, 0.16, 'square', 0.05, 0.12);
     },
     L2_Rescue_Order: () => {
-      [440, 554.37, 659.25].forEach((f, i) => tone(f, 0.12, 'sine', 0.07, i * 0.09));
+      [440, 554.37, 659.25].forEach((f, i) =>
+        tone(f, 0.12, 'sine', 0.07, i * 0.09)
+      );
     },
     L2_Loot_Hunt: () => {
       tone(987.77, 0.09, 'sine', 0.07, 0);
@@ -77,7 +100,15 @@ const PortalAudio = (() => {
   };
 
   function play(name) {
-    if (tracks[name]) tracks[name]();
+    if (!sfxEnabled) return;
+    if (tracks[name]) {
+      tracks[name]();
+    }
+  }
+
+  function setSfxEnabled(enabled) {
+    sfxEnabled = Boolean(enabled);
+    return sfxEnabled;
   }
 
   function toggleSfx() {
@@ -85,12 +116,13 @@ const PortalAudio = (() => {
     return sfxEnabled;
   }
 
-  function startBgm() {
-    if (bgmTimer) return;
+  function playBgmStep() {
+    if (!bgmEnabled) return;
+    const ac = unlock();
+    if (!ac) return;
+
     const notes = [261.63, 329.63, 392.0, 329.63, 293.66, 349.23, 440.0, 392.0];
-    bgmTimer = setInterval(() => {
-      if (!sfxEnabled) return;
-      const ac = ensureCtx();
+    try {
       const now = ac.currentTime;
       const osc = ac.createOscillator();
       const gain = ac.createGain();
@@ -104,7 +136,17 @@ const PortalAudio = (() => {
       osc.start(now);
       osc.stop(now + 0.45);
       bgmStep++;
-    }, 520);
+    } catch (_) {
+      // Ignore Web Audio errors on restricted devices
+    }
+  }
+
+  function startBgm() {
+    bgmEnabled = true;
+    unlock();
+    if (bgmTimer) return;
+    playBgmStep();
+    bgmTimer = setInterval(playBgmStep, 520);
   }
 
   function stopBgm() {
@@ -114,8 +156,19 @@ const PortalAudio = (() => {
     }
   }
 
+  function setBgmEnabled(enabled) {
+    bgmEnabled = Boolean(enabled);
+    if (bgmEnabled) {
+      startBgm();
+    } else {
+      stopBgm();
+    }
+    return bgmEnabled;
+  }
+
   function toggleBgm() {
     if (bgmTimer) {
+      bgmEnabled = false;
       stopBgm();
       return false;
     }
@@ -123,5 +176,28 @@ const PortalAudio = (() => {
     return true;
   }
 
-  return { play, toggleSfx, startBgm, stopBgm, toggleBgm };
+  function getState() {
+    return {
+      sfxEnabled,
+      bgmEnabled,
+      bgmPlaying: Boolean(bgmTimer),
+      ctxState: ctx ? ctx.state : 'uninitialized'
+    };
+  }
+
+  return {
+    play,
+    unlock,
+    toggleSfx,
+    setSfxEnabled,
+    startBgm,
+    stopBgm,
+    setBgmEnabled,
+    toggleBgm,
+    getState
+  };
 })();
+
+if (typeof window !== 'undefined') {
+  window.PortalAudio = PortalAudio;
+}
