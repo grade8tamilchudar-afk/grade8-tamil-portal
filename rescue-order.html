@@ -33,7 +33,7 @@
     .card {
       background: #0f172a; border: 1px solid #1e293b; border-radius: 14px; padding: 20px;
     }
-    .tamil { font-size: 26px; font-weight: 700; color: #fbbf24; margin: 8px 0; line-height: 1.4; }
+    .tamil { font-size: 25px; font-weight: 700; color: #fbbf24; margin: 8px 0; line-height: 1.4; }
     .hint { color: #94a3b8; font-size: 14px; margin-bottom: 16px; }
     .opts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     button.opt {
@@ -74,7 +74,7 @@
     <div class="card" id="startBox">
       <h3 style="margin-top:0;">Rescue Mission — සූදානම්ද?</h3>
       <p style="color:#94a3b8;margin-top:0;">
-        හදිසි උපදෙස් සහ නිවැරදි පිළිවෙළ (Order) හඳුනාගැනීමේ Grade 8 Tamil ප්‍රශ්න 10ක් සඳහා තත්පර 80ක් ලැබේ.
+        හදිසි උපදෙස් සහ නිවැරදි පිළිවෙළ හඳුනාගැනීමේ Grade 8 Tamil ප්‍රශ්න 10ක් සඳහා තත්පර 80ක් ලැබේ.
       </p>
       <div class="actions">
         <button class="btn" type="button" id="startBtn">Start Game</button>
@@ -83,7 +83,7 @@
     </div>
 
     <div class="card" id="gameBox" style="display:none;">
-      <div style="color:#94a3b8;font-size:13px;">නිවැරදි පිළිවෙළ / උපදෙස තෝරන්න:</div>
+      <div style="color:#94a3b8;font-size:13px;">சரியான வரிசை / விடையைத் தேர்ந்தெடுக்கவும்:</div>
       <div class="tamil" id="wordTamil">முதலில் ______; பிறகு உதவிக்கு அழைக்கவும்.</div>
       <div class="hint" id="promptSinhala">මුලින්ම ආරක්ෂිත ස්ථානයකට යන්න; පසුව උපකාරයට අමතන්න.</div>
       <div class="opts" id="opts"></div>
@@ -104,25 +104,23 @@
     (function () {
       const ACTIVITY_KEY = 'L2_Rescue_Order';
       let sess = null;
-      try {
-        sess = JSON.parse(sessionStorage.getItem('g8_active_session') || 'null');
-      } catch (e) {}
+      try { sess = JSON.parse(sessionStorage.getItem('g8_active_session') || 'null'); } catch (e) {}
 
       document.getElementById('studentInfo').textContent = sess
         ? 'Student: ' + sess.studentName + ' (' + sess.studentId + ')'
         : 'Demo mode (Login session නැත — Scores sheet එකට save නොවේ)';
 
       const QUESTIONS = [
-        { tamil: 'முதலில் ______; பிறகு உதவிக்கு அழைக்கவும்.', hint: 'මුලින්ම ආරක්ෂිත ස්ථානයකට යන්න.', opts: ['பாதுகாப்பான இடத்திற்குச் செல்லவும்', 'தூங்கவும்', 'விளையாடவும்', 'சாப்பிடவும்'], ans: 0 },
-        { tamil: 'உதவி (Help) යන්නට සමාන දෙමළ වචනය:', hint: 'හදිසි අවස්ථාවකදී අවශ්‍ය දෙය', opts: ['பயணம்', 'உதவி', 'கடிதம்', 'பரிசு'], ans: 1 },
-        { tamil: 'அவசரம் (Emergency) යන්නෙහි තේරුම:', hint: 'වහාම ක්‍රියාත්මක විය යුතු තත්ත්වය', opts: ['සාමය', 'විනෝදය', 'அவசரம்', 'காலம்'], ans: 2 },
-        { tamil: 'பின்னர் / பிறகு යන්නෙහි තේරුම:', hint: 'පිළිවෙළ හැඟවීමේ පදය', opts: ['පසුව', 'කලින්', 'දැන්', 'කවදාවත්'], ans: 0 },
-        { tamil: 'முதலில் தண்ணீர் குடிக்கவும்; ______ நடக்கவும்.', hint: 'දෙවැනි පියවර', opts: ['முன்பு', 'பின்னர்', 'நேற்று', 'கீழே'], ans: 1 },
-        { tamil: 'கவனம் (Attention / Care) යන්නෙහි තේරුම:', hint: 'සැලකිල්ල / අවධානය', opts: ['බිය', 'කෝපය', 'கவனம்', 'மழை'], ans: 2 },
-        { tamil: 'சரியான வரிசை எது?', hint: 'පිළිවෙළ: 1. ඇමතීම 2. පැමිණීම 3. උදව් කිරීම', opts: ['அழைப்பு -> வருகை -> உதவி', 'உதவி -> வருகை -> அழைப்பு', 'வருகை -> அழைப்பு -> உதவி', 'அழைப்பு -> உதவி -> வருகை'], ans: 0 },
-        { tamil: 'பாதுகாப்பு (Safety) යන්නෙහි තේරුම:', hint: 'ආරක්ෂාව', opts: ['ஆபத்து', 'பாதுகாப்பு', 'தவறு', 'வேகம்'], ans: 1 },
-        { tamil: 'உடனே (Immediately) යන්නෙහි තේරුම:', hint: 'වහාම / එවෙලේම', opts: ['மெதுவாக', 'பின்னர்', 'உடனே', 'மறுநாள்'], ans: 2 },
-        { tamil: 'செல்லவும் / வாருங்கள் යනු:', hint: 'ආචාරශීලී උපදෙස් / ඉල්ලීම්', opts: ['උපදෙස් / ආරාධනා', 'ප්‍රශ්න', 'අංක', 'පාට'], ans: 0 }
+        { tamil: 'முதலில் ______; பிறகு உதவிக்கு அழைக்கவும்.', hint: 'මුලින්ම ආරක්ෂිත ස්ථානයකට යන්න.', opts: ['பாதுகாப்பான இடத்திற்குச் செல்லவும்', 'தூங்கவும்', 'விளையாடவும்', 'பாடவும்'], ans: 0 },
+        { tamil: 'ஆபத்து நேரத்தில் உடனே ______.', hint: 'අනතුරු අවස්ථාවකදී වහාම උපකාර ඉල්ලන්න.', opts: ['பயணம் செய்யவும்', 'உதவி கேட்கவும்', 'கடிதம் எழுதவும்', 'பரிசு வாங்கவும்'], ans: 1 },
+        { tamil: 'அவசரத் தொலைபேசி எண் எதற்குப் பயன்படும்?', hint: 'හදිසි දුරකථන අංකය කුමකටද?', opts: ['பாட்டு கேட்க', 'படம் பார்க்க', 'உதவி பெற', 'பந்து விளையாட'], ans: 2 },
+        { tamil: 'முதலில் ______; பின்னர் மருத்துவமனைக்குச் செல்லவும்.', hint: 'මුලින්ම ප්‍රථමාධාර දෙන්න.', opts: ['முதலுதவி செய்யவும்', 'கதவை மூடவும்', 'படுக்கவும்', 'ஓடவும்'], ans: 0 },
+        { tamil: 'முதலில் தண்ணீர் குடிக்கவும்; ______ நடக்கவும்.', hint: 'දෙවැනි පියවර සඳහා පදය.', opts: ['நேற்று', 'பின்னர்', 'முன்பு', 'கீழே'], ans: 1 },
+        { tamil: 'கூட்டத்தில் அமைதியாக ______.', hint: 'සමූහයක නිශ්ශබ්දව සිටින්න.', opts: ['கத்தவும்', 'குதிக்கவும்', 'நிற்கவும்', 'ஓடவும்'], ans: 2 },
+        { tamil: 'சரியான வரிசை எது?', hint: 'පිළිවෙළ: ඇමතීම -> வருகை -> உதவி', opts: ['அழைப்பு -> வருகை -> உதவி', 'உதவி -> வருகை -> அழைப்பு', 'வருகை -> அழைப்பு -> உதவி', 'அழைப்பு -> உதவி -> வருகை'], ans: 0 },
+        { tamil: 'சாலையைக் கடப்பதற்கு முன் ______.', hint: 'පාර මාරු වීමට පෙර බලන්න.', opts: ['கண்ணை மூடவும்', 'இருபுறமும் பார்க்கவும்', 'வேகமாக ஓடவும்', 'உட்காரவும்'], ans: 1 },
+        { tamil: 'தீ விபத்து ஏற்பட்டால் ______.', hint: 'ගින්නක් ඇති වුවහොත් වහාම පිටතට යන්න.', opts: ['ஒளியவும்', 'தூங்கவும்', 'வெளியே செல்லவும்', 'படிக்கவும்'], ans: 2 },
+        { tamil: 'வரிசையில் நின்று ______.', hint: 'පෝලිමේ සිට පිළිවෙළට පිවිසෙන්න.', opts: ['முறையாகச் செல்லவும்', 'தள்ளிவிடவும்', 'கத்தவும்', 'திரும்பவும்'], ans: 0 }
       ];
 
       let idx = 0, correct = 0, timeLeft = 80, timerId = null, locked = false, finished = false;
@@ -174,11 +172,8 @@
         const ans = QUESTIONS[idx].ans;
         const all = Array.prototype.slice.call(document.querySelectorAll('button.opt'));
         all[ans].classList.add('ok');
-        if (i === ans) {
-          correct++;
-        } else {
-          btn.classList.add('bad');
-        }
+        if (i === ans) correct++;
+        else btn.classList.add('bad');
         document.getElementById('scoreText').textContent = Math.round((correct / QUESTIONS.length) * 100);
 
         setTimeout(function () {
@@ -193,14 +188,12 @@
         if (finished) return;
         finished = true;
         clearInterval(timerId);
-
         const scoreToSave = Math.round((correct / QUESTIONS.length) * 100);
         document.getElementById('scoreText').textContent = scoreToSave;
         document.getElementById('gameBox').style.display = 'none';
         document.getElementById('resultBox').style.display = 'block';
         document.getElementById('finalSummary').textContent =
           'නිවැරදි පිළිතුරු: ' + correct + ' / ' + QUESTIONS.length + ' • Final Score: ' + scoreToSave + ' / 100';
-
         await saveScoreToSheet(scoreToSave);
       }
 
