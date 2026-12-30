@@ -40,7 +40,7 @@
       height: 100%; width: 100%; background: linear-gradient(90deg, #ef4444, #f59e0b);
       transition: width 0.3s ease;
     }
-    .tamil { font-size: 28px; font-weight: 700; color: #fbbf24; margin: 8px 0; }
+    .tamil { font-size: 26px; font-weight: 700; color: #fbbf24; margin: 8px 0; line-height: 1.35; }
     .hint { color: #94a3b8; font-size: 14px; margin-bottom: 16px; }
     .opts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     button.opt {
@@ -81,10 +81,10 @@
     <div class="card" id="startBox">
       <h3 style="margin-top:0;">Boss Battle — සූදානම්ද?</h3>
       <p style="color:#94a3b8;margin-top:0;">
-        අනාගත කාල (Future Tense) සහ සැලසුම් වලට අදාළ ප්‍රශ්න 10ක් සඳහා තත්පර 75ක් ලැබේ. නිවැරදි පිළිතුරු වලින් Boss HP අඩු කරන්න.
+        අනාගත කාල (Future Tense) සහ සැලසුම් වලට අදාළ Grade 8 Tamil ප්‍රශ්න 10ක් සඳහා තත්පර 75ක් ලැබේ.
       </p>
       <div class="actions">
-        <button class="btn" type="button" onclick="beginGame()">Start Game</button>
+        <button class="btn" type="button" id="startBtn">Start Game</button>
         <a class="btn secondary" href="./index.html">Portal Dashboard වෙත</a>
       </div>
     </div>
@@ -95,164 +95,142 @@
         <span id="hpText">100%</span>
       </div>
       <div class="boss-bar"><div class="boss-fill" id="bossFill"></div></div>
-      <div style="color:#94a3b8;font-size:13px;">හිස්තැනට හෝ අදහසට ගැළපෙන අනාගත කාල දෙමළ පදය තෝරන්න:</div>
+      <div style="color:#94a3b8;font-size:13px;">சரியான எதிர்கால வினைச்சொல்லைத் தேர்ந்தெடுக்கவும்:</div>
       <div class="tamil" id="wordTamil">நான் நாளை பள்ளிக்குச் ______.</div>
       <div class="hint" id="promptSinhala">මම හෙට පාසලට යන්නෙමි.</div>
       <div class="opts" id="opts"></div>
     </div>
 
     <div class="card" id="resultBox" style="display:none;">
-      <h3 style="margin-top:0;">Boss defeated / Activity සම්පූර්ණයි!</h3>
+      <h3 style="margin-top:0;">Activity සම්පූර්ණයි!</h3>
       <p id="finalSummary"></p>
       <p id="status"></p>
       <div class="actions">
-        <button class="btn" type="button" onclick="beginGame()">නැවත Play කරන්න</button>
+        <button class="btn" type="button" id="retryBtn">නැවත Play කරන්න</button>
         <a class="btn secondary" href="./index.html">Portal Dashboard වෙත</a>
       </div>
     </div>
   </div>
 
   <script>
-    const ACTIVITY_KEY = 'L1_Future_Boss';
-    const sess = JSON.parse(sessionStorage.getItem('g8_active_session') || 'null');
-    document.getElementById('studentInfo').textContent = sess
-      ? `Student: ${sess.studentName} (${sess.studentId})`
-      : 'Demo mode (Login session නැත — Scores sheet එකට save නොවේ)';
+    (function () {
+      const ACTIVITY_KEY = 'L1_Future_Boss';
+      let sess = null;
+      try { sess = JSON.parse(sessionStorage.getItem('g8_active_session') || 'null'); } catch (e) {}
 
-    const QUESTIONS = [
-      { tamil: 'நான் நாளை பள்ளிக்குச் ______.', hint: 'මම හෙට පාසලට යන්නෙමි.', opts: ['செல்வேன்', 'சென்றேன்', 'செல்கிறேன்', 'செல்ல'], ans: 0 },
-      { tamil: 'நாங்கள் அடுத்த மாதம் ______.', hint: 'අපි ලබන මාසයේ ගමන් කරන්නෙමු.', opts: ['பயணித்தோம்', 'பயணிப்போம்', 'பயணிக்கிறோம்', 'பயணம்'], ans: 1 },
-      { tamil: 'அவன் இன்று மாலை பாடம் ______.', hint: 'ඔහු අද සවස පාඩම් කරයි.', opts: ['படித்தார்', 'படிக்கிறார்', 'படிப்பான்', 'படித்து'], ans: 1 },
-      { tamil: 'அவள் நாளை புத்தகம் ______.', hint: 'ඇය හෙට පොතක් මිලදී ගනී.', opts: ['வாங்கினாள்', 'வாங்குகிறாள்', 'வாங்குவாள்', 'வாங்கி'], ans: 2 },
-      { tamil: 'எதிர்காலம் (Future) යන්නෙහි තේරුම:', hint: 'කාලයට අදාළ පදය', opts: ['අනාගතය', 'අතීතය', 'වර්තமானය', 'දැන්'], ans: 0 },
-      { tamil: 'நாம் சேர்ந்து வெற்றி ______.', hint: 'අපි එකතු වී ජයග්‍රහණය කරමු.', opts: ['பெற்றோம்', 'பெறுவோம்', 'பெறுகிறோம்', 'பெற'], ans: 1 },
-      { tamil: 'நீங்கள் நாளை போட்டிக்கு ______?', hint: 'ඔබලා හෙට තරඟයට සහභාගි වෙන්නේද?', opts: ['கலந்தீர்களா', 'கலக்கிறீர்களா', 'கலப்பீர்களா', 'கலந்து'], ans: 2 },
-      { tamil: 'அவர்கள் அடுத்த வாரம் ஊருக்குத் ______.', hint: 'ඔවුන් ලබන සතියේ ගමට ආපසු එති.', opts: ['திரும்புவார்கள்', 'திரும்பினர்', 'திரும்புகின்றனர்', 'திரும்பி'], ans: 0 },
-      { tamil: 'நான் என் இலக்கை ______.', hint: 'මම මගේ ඉලක්කය සපුරා ගන්නෙමි.', opts: ['அடைந்தேன்', 'அடைவேன்', 'அடைகிறேன்', 'அடைய'], ans: 1 },
-      { tamil: 'திட்டம் (Plan) යන්නට සමාන දෙමළ වචනය:', hint: 'සැලසුම / වැඩපිළිවෙළ', opts: ['கனவு', 'கதை', 'திட்டம்', 'பயணம்'], ans: 2 }
-    ];
+      document.getElementById('studentInfo').textContent = sess
+        ? 'Student: ' + sess.studentName + ' (' + sess.studentId + ')'
+        : 'Demo mode (Login session නැත — Scores sheet එකට save නොවේ)';
 
-    let idx = 0, correct = 0, timeLeft = 75, timerId = null, locked = false, finished = false;
+      const QUESTIONS = [
+        { tamil: 'நான் நாளை பள்ளிக்குச் ______. (1)', hint: 'මම හෙට පාසලට යන්නෙමි.', opts: ['செல்வேன்', 'சென்றேன்', 'செல்கிறேன்', 'செல்ல'], ans: 0 },
+        { tamil: 'நாங்கள் அடுத்த மாதம் ______. (2)', hint: 'අපි ලබන මාසයේ ගමන් කරන්නෙමු.', opts: ['பயணித்தோம்', 'பயணிப்போம்', 'பயணிக்கிறோம்', 'பயணம்'], ans: 1 },
+        { tamil: 'அவன் இன்று மாலை பாடம் ______. (3)', hint: 'ඔහු අද සවස පාඩම් කරයි.', opts: ['படித்தார்', 'படிப்பான்', 'படிக்கிறார்', 'படித்து'], ans: 1 },
+        { tamil: 'அவள் நாளை புத்தகம் ______. (4)', hint: 'ඇය හෙට පොතක් ගනී.', opts: ['வாங்கினாள்', 'வாங்குகிறாள்', 'வாங்குவாள்', 'வாங்கி'], ans: 2 },
+        { tamil: 'நாளை மழை ______ என்று நினைக்கிறேன். (5)', hint: 'හෙට වැස්ස වැටෙයි කියා සිතමි.', opts: ['பெய்யும்', 'பெய்தது', 'பெய்கிறது', 'பெய்து'], ans: 0 },
+        { tamil: 'நாம் சேர்ந்து வெற்றி ______. (6)', hint: 'අපි එකතු වී ජය ගනිමු.', opts: ['பெற்றோம்', 'பெறுவோம்', 'பெறுகிறோம்', 'பெற'], ans: 1 },
+        { tamil: 'நீங்கள் நாளை விழாவிற்கு ______? (7)', hint: 'ඔබලා හෙට උත්සවයට එන්නේද?', opts: ['வந்தீர்களா', 'வருகிறீர்களா', 'வருவீர்களா', 'வந்து'], ans: 2 },
+        { tamil: 'அவர்கள் அடுத்த வாரம் ஊருக்குத் ______. (8)', hint: 'ඔවුන් ලබන සතියේ ගමට යති.', opts: ['திரும்புவார்கள்', 'திரும்பினர்', 'திரும்புகின்றனர்', 'திரும்பி'], ans: 0 },
+        { tamil: 'நான் என் தேர்வில் நன்றாக ______. (9)', hint: 'මම මගේ විභාගයේ හොඳින් ලියන්නෙමි.', opts: ['எழுதினேன்', 'எழுதுவேன்', 'எழுதுகிறேன்', 'எழுதி'], ans: 1 },
+        { tamil: 'நாம் வரும் சனிக்கிழமை மரங்கள் ______. (10)', hint: 'අපි එන සෙනසුරාදා ගස් සිටුවන්නෙමු.', opts: ['நட்டோம்', 'நடுகிறோம்', 'நடுவோம்', 'நட்டு'], ans: 2 }
+      ];
 
-    function startTimer() {
-      clearInterval(timerId);
-      timeLeft = 75;
-      document.getElementById('timer').textContent = timeLeft + 's';
-      timerId = setInterval(() => {
-        timeLeft--;
-        document.getElementById('timer').textContent = Math.max(0, timeLeft) + 's';
-        if (timeLeft <= 0) finishGame();
-      }, 1000);
-    }
+      let idx = 0, correct = 0, timeLeft = 75, timerId = null, locked = false, finished = false;
 
-    function updateBossHp() {
-      const rem = Math.max(0, 100 - Math.round((correct / QUESTIONS.length) * 100));
-      document.getElementById('bossFill').style.width = rem + '%';
-      document.getElementById('hpText').textContent = rem + '%';
-    }
-
-    function beginGame() {
-      idx = 0; correct = 0; locked = false; finished = false;
-      document.getElementById('scoreText').textContent = '0';
-      document.getElementById('status').textContent = '';
-      document.getElementById('startBox').style.display = 'none';
-      document.getElementById('resultBox').style.display = 'none';
-      document.getElementById('gameBox').style.display = 'block';
-      updateBossHp();
-      renderQ();
-      startTimer();
-    }
-
-    function renderQ() {
-      locked = false;
-      const q = QUESTIONS[idx];
-      document.getElementById('qNum').textContent = `${idx + 1} / ${QUESTIONS.length}`;
-      document.getElementById('wordTamil').textContent = q.tamil;
-      document.getElementById('promptSinhala').textContent = q.hint;
-
-      const optsEl = document.getElementById('opts');
-      optsEl.innerHTML = '';
-      q.opts.forEach((txt, i) => {
-        const b = document.createElement('button');
-        b.type = 'button';
-        b.className = 'opt';
-        b.textContent = txt;
-        b.onclick = () => pick(i, b);
-        optsEl.appendChild(b);
-      });
-    }
-
-    function pick(i, btn) {
-      if (locked || finished) return;
-      locked = true;
-      const ans = QUESTIONS[idx].ans;
-      const all = [...document.querySelectorAll('button.opt')];
-      all[ans].classList.add('ok');
-      if (i === ans) {
-        correct++;
-      } else {
-        btn.classList.add('bad');
+      function startTimer() {
+        clearInterval(timerId);
+        timeLeft = 75;
+        document.getElementById('timer').textContent = timeLeft + 's';
+        timerId = setInterval(function () {
+          timeLeft--;
+          document.getElementById('timer').textContent = Math.max(0, timeLeft) + 's';
+          if (timeLeft <= 0) finishGame();
+        }, 1000);
       }
-      updateBossHp();
-      document.getElementById('scoreText').textContent = Math.round((correct / QUESTIONS.length) * 100);
 
-      setTimeout(() => {
-        if (finished) return;
-        idx++;
-        if (idx < QUESTIONS.length) renderQ();
-        else finishGame();
-      }, 650);
-    }
-
-    async function finishGame() {
-      if (finished) return;
-      finished = true;
-      clearInterval(timerId);
-
-      const scoreToSave = Math.round((correct / QUESTIONS.length) * 100);
-      document.getElementById('scoreText').textContent = scoreToSave;
-      document.getElementById('gameBox').style.display = 'none';
-      document.getElementById('resultBox').style.display = 'block';
-      document.getElementById('finalSummary').textContent =
-        `නිවැරදි පිළිතුරු: ${correct} / ${QUESTIONS.length} • Final Score: ${scoreToSave} / 100`;
-
-      await saveScoreToSheet(scoreToSave);
-    }
-
-    async function saveScoreToSheet(score) {
-      const status = document.getElementById('status');
-      if (!sess || !sess.apiUrl) {
-        status.textContent = 'Session නොමැති නිසා sheet එකට save නොවුණි.';
-        return;
+      function updateBossHp() {
+        const rem = Math.max(0, 100 - Math.round((correct / QUESTIONS.length) * 100));
+        document.getElementById('bossFill').style.width = rem + '%';
+        document.getElementById('hpText').textContent = rem + '%';
       }
-      if (score === 0) {
-        status.textContent = 'Score එක 0 බැවින් පරණ marks overwrite නොකරන ලදී. නැවත play කරන්න.';
-        return;
+
+      function beginGame() {
+        idx = 0; correct = 0; locked = false; finished = false;
+        document.getElementById('scoreText').textContent = '0';
+        document.getElementById('status').textContent = '';
+        document.getElementById('startBox').style.display = 'none';
+        document.getElementById('resultBox').style.display = 'none';
+        document.getElementById('gameBox').style.display = 'block';
+        updateBossHp();
+        renderQ();
+        startTimer();
       }
-      status.textContent = 'Scores sheet එකට save වෙමින්...';
-      try {
-        const params = new URLSearchParams(window.location.search);
-        const key = params.get('key') || sess.activityKey || ACTIVITY_KEY;
-        const res = await fetch(sess.apiUrl, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({
-            action: 'saveScore',
-            studentId: sess.studentId,
-            studentName: sess.studentName,
-            password: sess.password,
-            activityKey: key,
-            score
-          })
+
+      function renderQ() {
+        locked = false;
+        const q = QUESTIONS[idx];
+        document.getElementById('qNum').textContent = (idx + 1) + ' / ' + QUESTIONS.length;
+        document.getElementById('wordTamil').textContent = q.tamil;
+        document.getElementById('promptSinhala').textContent = q.hint;
+
+        const optsEl = document.getElementById('opts');
+        optsEl.innerHTML = '';
+        q.opts.forEach(function (txt, i) {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'opt';
+          b.textContent = txt;
+          b.addEventListener('click', function () { pick(i, b); });
+          optsEl.appendChild(b);
         });
-        const data = await res.json();
-        status.textContent = data.ok
-          ? `Saved! Total XP: ${data.totalXP} • Rank: ${data.rankTier}`
-          : `Error: ${data.error || 'Save failed'}`;
-      } catch (e) {
-        status.textContent = 'Network error: ' + e.message;
       }
-    }
-  </script>
-</body>
-</html>
+
+      function pick(i, btn) {
+        if (locked || finished) return;
+        locked = true;
+        const ans = QUESTIONS[idx].ans;
+        const all = Array.prototype.slice.call(document.querySelectorAll('button.opt'));
+        all[ans].classList.add('ok');
+        if (i === ans) correct++;
+        else btn.classList.add('bad');
+        updateBossHp();
+        document.getElementById('scoreText').textContent = Math.round((correct / QUESTIONS.length) * 100);
+
+        setTimeout(function () {
+          if (finished) return;
+          idx++;
+          if (idx < QUESTIONS.length) renderQ();
+          else finishGame();
+        }, 650);
+      }
+
+      async function finishGame() {
+        if (finished) return;
+        finished = true;
+        clearInterval(timerId);
+        const scoreToSave = Math.round((correct / QUESTIONS.length) * 100);
+        document.getElementById('scoreText').textContent = scoreToSave;
+        document.getElementById('gameBox').style.display = 'none';
+        document.getElementById('resultBox').style.display = 'block';
+        document.getElementById('finalSummary').textContent =
+          'நිවැරදි පිළිතුරු: ' + correct + ' / ' + QUESTIONS.length + ' • Final Score: ' + scoreToSave + ' / 100';
+        await saveScoreToSheet(scoreToSave);
+      }
+
+      async function saveScoreToSheet(score) {
+        const status = document.getElementById('status');
+        if (!sess || !sess.apiUrl) {
+          status.textContent = 'Session නොමැති නිසා sheet එකට save නොවුණි.';
+          return;
+        }
+        if (score === 0) {
+          status.textContent = 'Score එක 0 බැවින් පරණ marks overwrite නොකරන ලදී. නැවත play කරන්න.';
+          return;
+        }
+        status.textContent = 'Scores sheet එකට save වෙමින්...';
+        try {
+          const params = new URLSearchParams(window.location.search);
+          const key = params.get('key') || sess.activityKey || ACTIVITY_KEY;
+          const res = await fetch(sess.apiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/
