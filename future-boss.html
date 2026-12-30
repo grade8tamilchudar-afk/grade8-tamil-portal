@@ -233,4 +233,28 @@
           const key = params.get('key') || sess.activityKey || ACTIVITY_KEY;
           const res = await fetch(sess.apiUrl, {
             method: 'POST',
-            headers: { 'Content-Type': 'text/
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+              action: 'saveScore',
+              studentId: sess.studentId,
+              studentName: sess.studentName,
+              password: sess.password,
+              activityKey: key,
+              score: score
+            })
+          });
+          const data = await res.json();
+          status.textContent = data.ok
+            ? 'Saved! Total XP: ' + data.totalXP + ' • Rank: ' + data.rankTier
+            : 'Error: ' + (data.error || 'Save failed');
+        } catch (e) {
+          status.textContent = 'Network error: ' + e.message;
+        }
+      }
+
+      document.getElementById('startBtn').addEventListener('click', beginGame);
+      document.getElementById('retryBtn').addEventListener('click', beginGame);
+    })();
+  </script>
+</body>
+</html>
