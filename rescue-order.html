@@ -3,50 +3,110 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Rescue Order</title>
+  <title>Rescue Order — Grade 8 Tamil</title>
   <style>
-    body { font-family: system-ui, sans-serif; background:#0b1120; color:#e2e8f0; padding:24px; }
-    .box { max-width:640px; margin:0 auto; background:#111827; border:1px solid #1f2937; border-radius:12px; padding:20px; }
-    button { background:#f59e0b; color:#0f172a; border:none; padding:10px 16px; border-radius:8px; font-weight:700; cursor:pointer; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; font-family: system-ui, -apple-system, sans-serif;
+      background: #0b1120; color: #e2e8f0; padding: 20px;
+    }
+    .wrap {
+      max-width: 760px; margin: 0 auto;
+      background: #111827; border: 1px solid #1f2937; border-radius: 16px; padding: 24px;
+    }
+    .top {
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 12px; margin-bottom: 18px;
+    }
+    .badge {
+      background: #1e293b; color: #38bdf8; border: 1px solid #334155;
+      padding: 6px 12px; border-radius: 999px; font-size: 13px; font-weight: 600;
+    }
+    .stats {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 18px;
+    }
+    .stat {
+      background: #0f172a; border: 1px solid #1e293b; border-radius: 12px; padding: 12px;
+    }
+    .stat small { color: #94a3b8; display: block; font-size: 12px; }
+    .stat strong { font-size: 20px; color: #f8fafc; }
+    .card {
+      background: #0f172a; border: 1px solid #1e293b; border-radius: 14px; padding: 20px;
+    }
+    .tamil { font-size: 26px; font-weight: 700; color: #fbbf24; margin: 8px 0; line-height: 1.4; }
+    .hint { color: #94a3b8; font-size: 14px; margin-bottom: 16px; }
+    .opts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    button.opt {
+      background: #1e293b; color: #f8fafc; border: 1px solid #334155;
+      padding: 14px; border-radius: 10px; font-size: 15px; font-weight: 600;
+      cursor: pointer; text-align: left; transition: .15s;
+    }
+    button.opt:hover { border-color: #f59e0b; }
+    button.opt.ok { background: #065f46; border-color: #10b981; }
+    button.opt.bad { background: #7f1d1d; border-color: #ef4444; }
+    .actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 18px; }
+    .btn {
+      background: #f59e0b; color: #0f172a; border: none; padding: 11px 16px;
+      border-radius: 10px; font-weight: 700; cursor: pointer; text-decoration: none;
+      display: inline-flex; align-items: center;
+    }
+    .btn.secondary { background: #1e293b; color: #e2e8f0; border: 1px solid #334155; }
+    #status { margin-top: 14px; font-size: 14px; color: #38bdf8; }
+    @media (max-width: 600px) { .opts { grid-template-columns: 1fr; } .stats { grid-template-columns: 1fr; } }
   </style>
 </head>
 <body>
-  <div class="box">
-    <h2>Rescue Order (L2_Rescue_Order)</h2>
-    <p id="studentInfo">Session load වෙමින්...</p>
-    <button onclick="finishDemo()">Test Score Save (90)</button>
-    <p id="status"></p>
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <h2 style="margin:0;">Rescue Order</h2>
+        <div id="studentInfo" style="color:#94a3b8;font-size:13px;margin-top:4px;">Session load වෙමින්...</div>
+      </div>
+      <span class="badge">Level 2 • L2_Rescue_Order</span>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><small>Question</small><strong id="qNum">0 / 10</strong></div>
+      <div class="stat"><small>Time Left</small><strong id="timer">80s</strong></div>
+      <div class="stat"><small>Score</small><strong id="scoreText">0</strong></div>
+    </div>
+
+    <div class="card" id="startBox">
+      <h3 style="margin-top:0;">Rescue Mission — සූදානම්ද?</h3>
+      <p style="color:#94a3b8;margin-top:0;">
+        හදිසි උපදෙස් සහ නිවැරදි පිළිවෙළ (Order) හඳුනාගැනීමේ Grade 8 Tamil ප්‍රශ්න 10ක් සඳහා තත්පර 80ක් ලැබේ.
+      </p>
+      <div class="actions">
+        <button class="btn" type="button" onclick="beginGame()">Start Game</button>
+        <a class="btn secondary" href="./index.html">Portal Dashboard වෙත</a>
+      </div>
+    </div>
+
+    <div class="card" id="gameBox" style="display:none;">
+      <div style="color:#94a3b8;font-size:13px;">නිවැරදි පිළිවෙළ / උපදෙස තෝරන්න:</div>
+      <div class="tamil" id="wordTamil">முதலில் ______; பிறகு உதவிக்கு அழைக்கவும்.</div>
+      <div class="hint" id="promptSinhala">මුලින්ම ආරක්ෂිත ස්ථානයකට යන්න; පසුව උපකාරයට අමතන්න.</div>
+      <div class="opts" id="opts"></div>
+    </div>
+
+    <div class="card" id="resultBox" style="display:none;">
+      <h3 style="margin-top:0;">Mission සම්පූර්ණයි!</h3>
+      <p id="finalSummary"></p>
+      <p id="status"></p>
+      <div class="actions">
+        <button class="btn" type="button" onclick="beginGame()">නැවත Play කරන්න</button>
+        <a class="btn secondary" href="./index.html">Portal Dashboard වෙත</a>
+      </div>
+    </div>
   </div>
 
   <script>
     const ACTIVITY_KEY = 'L2_Rescue_Order';
-    const params = new URLSearchParams(window.location.search);
-    const activeKey = params.get('key') || ACTIVITY_KEY;
-
     const sess = JSON.parse(sessionStorage.getItem('g8_active_session') || 'null');
     document.getElementById('studentInfo').textContent = sess
       ? `Student: ${sess.studentName} (${sess.studentId})`
-      : 'Portal එකෙන් login වී එන්න.';
+      : 'Demo mode (Login session නැත — Scores sheet එකට save නොවේ)';
 
-    async function finishDemo() {
-      if (!sess) return;
-      const status = document.getElementById('status');
-      status.textContent = 'Saving...';
-      const res = await fetch(sess.apiUrl, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({
-          action: 'saveScore',
-          studentId: sess.studentId,
-          studentName: sess.studentName,
-          password: sess.password,
-          activityKey: activeKey,
-          score: 90
-        })
-      });
-      const data = await res.json();
-      status.textContent = data.ok ? `Saved! Total XP: ${data.totalXP}` : (data.error || 'Error');
-    }
-  </script>
-</body>
-</html>
+    const QUESTIONS = [
+      { tamil: 'முதலில் ______; பிறகு உதவிக்கு அழைக்கவும்.', hint: 'මුලින්ම ආරක්ෂිත ස්ථානයකට යන්න.', opts: ['பாதுகாப்பான இடத்திற்குச் செல்லவும்', 'தூங்கவும்', 'விளையாடவும்', 'சாப்பிடவும்'], ans: 0 },
+      { tamil: 'உதவி (Help) යන්නට සමාන දෙමළ වචනය:', hint: 'හදිසි අ
