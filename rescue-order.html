@@ -77,7 +77,7 @@
         හදිසි උපදෙස් සහ නිවැරදි පිළිවෙළ (Order) හඳුනාගැනීමේ Grade 8 Tamil ප්‍රශ්න 10ක් සඳහා තත්පර 80ක් ලැබේ.
       </p>
       <div class="actions">
-        <button class="btn" type="button" onclick="beginGame()">Start Game</button>
+        <button class="btn" type="button" id="startBtn">Start Game</button>
         <a class="btn secondary" href="./index.html">Portal Dashboard වෙත</a>
       </div>
     </div>
@@ -94,19 +94,154 @@
       <p id="finalSummary"></p>
       <p id="status"></p>
       <div class="actions">
-        <button class="btn" type="button" onclick="beginGame()">නැවත Play කරන්න</button>
+        <button class="btn" type="button" id="retryBtn">නැවත Play කරන්න</button>
         <a class="btn secondary" href="./index.html">Portal Dashboard වෙත</a>
       </div>
     </div>
   </div>
 
   <script>
-    const ACTIVITY_KEY = 'L2_Rescue_Order';
-    const sess = JSON.parse(sessionStorage.getItem('g8_active_session') || 'null');
-    document.getElementById('studentInfo').textContent = sess
-      ? `Student: ${sess.studentName} (${sess.studentId})`
-      : 'Demo mode (Login session නැත — Scores sheet එකට save නොවේ)';
+    (function () {
+      const ACTIVITY_KEY = 'L2_Rescue_Order';
+      let sess = null;
+      try {
+        sess = JSON.parse(sessionStorage.getItem('g8_active_session') || 'null');
+      } catch (e) {}
 
-    const QUESTIONS = [
-      { tamil: 'முதலில் ______; பிறகு உதவிக்கு அழைக்கவும்.', hint: 'මුලින්ම ආරක්ෂිත ස්ථානයකට යන්න.', opts: ['பாதுகாப்பான இடத்திற்குச் செல்லவும்', 'தூங்கவும்', 'விளையாடவும்', 'சாப்பிடவும்'], ans: 0 },
-      { tamil: 'உதவி (Help) යන්නට සමාන දෙමළ වචනය:', hint: 'හදිසි අ
+      document.getElementById('studentInfo').textContent = sess
+        ? 'Student: ' + sess.studentName + ' (' + sess.studentId + ')'
+        : 'Demo mode (Login session නැත — Scores sheet එකට save නොවේ)';
+
+      const QUESTIONS = [
+        { tamil: 'முதலில் ______; பிறகு உதவிக்கு அழைக்கவும்.', hint: 'මුලින්ම ආරක්ෂිත ස්ථානයකට යන්න.', opts: ['பாதுகாப்பான இடத்திற்குச் செல்லவும்', 'தூங்கவும்', 'விளையாடவும்', 'சாப்பிடவும்'], ans: 0 },
+        { tamil: 'உதவி (Help) යන්නට සමාන දෙමළ වචනය:', hint: 'හදිසි අවස්ථාවකදී අවශ්‍ය දෙය', opts: ['பயணம்', 'உதவி', 'கடிதம்', 'பரிசு'], ans: 1 },
+        { tamil: 'அவசரம் (Emergency) යන්නෙහි තේරුම:', hint: 'වහාම ක්‍රියාත්මක විය යුතු තත්ත්වය', opts: ['සාමය', 'විනෝදය', 'அவசரம்', 'காலம்'], ans: 2 },
+        { tamil: 'பின்னர் / பிறகு යන්නෙහි තේරුම:', hint: 'පිළිවෙළ හැඟවීමේ පදය', opts: ['පසුව', 'කලින්', 'දැන්', 'කවදාවත්'], ans: 0 },
+        { tamil: 'முதலில் தண்ணீர் குடிக்கவும்; ______ நடக்கவும்.', hint: 'දෙවැනි පියවර', opts: ['முன்பு', 'பின்னர்', 'நேற்று', 'கீழே'], ans: 1 },
+        { tamil: 'கவனம் (Attention / Care) යන්නෙහි තේරුම:', hint: 'සැලකිල්ල / අවධානය', opts: ['බිය', 'කෝපය', 'கவனம்', 'மழை'], ans: 2 },
+        { tamil: 'சரியான வரிசை எது?', hint: 'පිළිවෙළ: 1. ඇමතීම 2. පැමිණීම 3. උදව් කිරීම', opts: ['அழைப்பு -> வருகை -> உதவி', 'உதவி -> வருகை -> அழைப்பு', 'வருகை -> அழைப்பு -> உதவி', 'அழைப்பு -> உதவி -> வருகை'], ans: 0 },
+        { tamil: 'பாதுகாப்பு (Safety) යන්නෙහි තේරුම:', hint: 'ආරක්ෂාව', opts: ['ஆபத்து', 'பாதுகாப்பு', 'தவறு', 'வேகம்'], ans: 1 },
+        { tamil: 'உடனே (Immediately) යන්නෙහි තේරුම:', hint: 'වහාම / එවෙලේම', opts: ['மெதுவாக', 'பின்னர்', 'உடனே', 'மறுநாள்'], ans: 2 },
+        { tamil: 'செல்லவும் / வாருங்கள் යනු:', hint: 'ආචාරශීලී උපදෙස් / ඉල්ලීම්', opts: ['උපදෙස් / ආරාධනා', 'ප්‍රශ්න', 'අංක', 'පාට'], ans: 0 }
+      ];
+
+      let idx = 0, correct = 0, timeLeft = 80, timerId = null, locked = false, finished = false;
+
+      function startTimer() {
+        clearInterval(timerId);
+        timeLeft = 80;
+        document.getElementById('timer').textContent = timeLeft + 's';
+        timerId = setInterval(function () {
+          timeLeft--;
+          document.getElementById('timer').textContent = Math.max(0, timeLeft) + 's';
+          if (timeLeft <= 0) finishGame();
+        }, 1000);
+      }
+
+      function beginGame() {
+        idx = 0; correct = 0; locked = false; finished = false;
+        document.getElementById('scoreText').textContent = '0';
+        document.getElementById('status').textContent = '';
+        document.getElementById('startBox').style.display = 'none';
+        document.getElementById('resultBox').style.display = 'none';
+        document.getElementById('gameBox').style.display = 'block';
+        renderQ();
+        startTimer();
+      }
+
+      function renderQ() {
+        locked = false;
+        const q = QUESTIONS[idx];
+        document.getElementById('qNum').textContent = (idx + 1) + ' / ' + QUESTIONS.length;
+        document.getElementById('wordTamil').textContent = q.tamil;
+        document.getElementById('promptSinhala').textContent = q.hint;
+
+        const optsEl = document.getElementById('opts');
+        optsEl.innerHTML = '';
+        q.opts.forEach(function (txt, i) {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'opt';
+          b.textContent = txt;
+          b.addEventListener('click', function () { pick(i, b); });
+          optsEl.appendChild(b);
+        });
+      }
+
+      function pick(i, btn) {
+        if (locked || finished) return;
+        locked = true;
+        const ans = QUESTIONS[idx].ans;
+        const all = Array.prototype.slice.call(document.querySelectorAll('button.opt'));
+        all[ans].classList.add('ok');
+        if (i === ans) {
+          correct++;
+        } else {
+          btn.classList.add('bad');
+        }
+        document.getElementById('scoreText').textContent = Math.round((correct / QUESTIONS.length) * 100);
+
+        setTimeout(function () {
+          if (finished) return;
+          idx++;
+          if (idx < QUESTIONS.length) renderQ();
+          else finishGame();
+        }, 650);
+      }
+
+      async function finishGame() {
+        if (finished) return;
+        finished = true;
+        clearInterval(timerId);
+
+        const scoreToSave = Math.round((correct / QUESTIONS.length) * 100);
+        document.getElementById('scoreText').textContent = scoreToSave;
+        document.getElementById('gameBox').style.display = 'none';
+        document.getElementById('resultBox').style.display = 'block';
+        document.getElementById('finalSummary').textContent =
+          'නිවැරදි පිළිතුරු: ' + correct + ' / ' + QUESTIONS.length + ' • Final Score: ' + scoreToSave + ' / 100';
+
+        await saveScoreToSheet(scoreToSave);
+      }
+
+      async function saveScoreToSheet(score) {
+        const status = document.getElementById('status');
+        if (!sess || !sess.apiUrl) {
+          status.textContent = 'Session නොමැති නිසා sheet එකට save නොවුණි.';
+          return;
+        }
+        if (score === 0) {
+          status.textContent = 'Score එක 0 බැවින් පරණ marks overwrite නොකරන ලදී. නැවත play කරන්න.';
+          return;
+        }
+        status.textContent = 'Scores sheet එකට save වෙමින්...';
+        try {
+          const params = new URLSearchParams(window.location.search);
+          const key = params.get('key') || sess.activityKey || ACTIVITY_KEY;
+          const res = await fetch(sess.apiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+              action: 'saveScore',
+              studentId: sess.studentId,
+              studentName: sess.studentName,
+              password: sess.password,
+              activityKey: key,
+              score: score
+            })
+          });
+          const data = await res.json();
+          status.textContent = data.ok
+            ? 'Saved! Total XP: ' + data.totalXP + ' • Rank: ' + data.rankTier
+            : 'Error: ' + (data.error || 'Save failed');
+        } catch (e) {
+          status.textContent = 'Network error: ' + e.message;
+        }
+      }
+
+      document.getElementById('startBtn').addEventListener('click', beginGame);
+      document.getElementById('retryBtn').addEventListener('click', beginGame);
+    })();
+  </script>
+</body>
+</html>
