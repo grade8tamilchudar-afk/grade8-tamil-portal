@@ -219,4 +219,113 @@
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify(payload)
       });
-      
+      return res.json();
+    }
+
+    async function login() {
+      const errEl = document.getElementById('loginErr');
+      errEl.textContent = '';
+      PortalAudio.play('click');
+
+      const studentId = document.getElementById('studentId').value.trim();
+      const studentName = document.getElementById('studentName').value.trim();
+      const password = document.getElementById('activityPassword').value.trim();
+
+      const data = await apiCall({ action: 'login', studentId, studentName, password });
+      if (!data.ok) {
+        PortalAudio.play('error');
+        errEl.textContent = data.error || 'Login failed';
+        return;
+      }
+
+      PortalAudio.play('login');
+      session = { ...data, activityPassword: password };
+      document.getElementById('loginCard').classList.add('hidden');
+      document.getElementById('portalCard').classList.remove('hidden');
+      renderPortal();
+    }
+
+    async function submitScore() {
+      const statusEl = document.getElementById('saveStatus');
+      statusEl.textContent = 'Saving...';
+
+      const activityKey = document.getElementById('activitySelect').value;
+      const score = Number(document.getElementById('scoreInput').value);
+
+      PortalAudio.play(activityKey);
+      const data = await apiCall({
+        action: 'saveScore',
+        studentId: session.student.studentId,
+        activityPassword: session.activityPassword,
+        activityKey,
+        score
+      });
+
+      if (!data.ok) {
+        PortalAudio.play('error');
+        statusEl.textContent = data.error || 'Save failed';
+        return;
+      }
+
+      const prevRank = session.rankTier;
+      session.scores = data.scores;
+      session.totalXP = data.totalXP;
+      session.maxXP = data.maxXP || session.maxXP || 500;
+      session.rankTier = data.rankTier;
+      session.thresholds = data.thresholds || session.thresholds;
+
+      PortalAudio.play(data.rankTier !== prevRank ? 'rankup' : 'success');
+      statusEl.textContent = `Saved! New Total XP: ${session.totalXP}/${session.maxXP} (${session.rankTier})`;
+      renderPortal();
+    }
+
+    function renderPortal() {
+      const maxXP = Number(session.maxXP) || 500;
+      document.getElementById('welcomeText').textContent =
+        `${session.student.studentName} (${session.student.studentId})`;
+      document.getElementById('rankText').textContent = `Rank Tier: ${session.rankTier}`;
+      document.getElementById('totalXP').textContent = session.totalXP;
+      document.getElementById('maxXPLabel').textContent = maxXP;
+
+      KEYS.forEach((k) => {
+        const el = document.getElementById('s_' + k);
+        if (el) el.textContent = session.scores[k] ?? 0;
+      });
+
+      const t = session.thresholds || { Gold_Min: 350, Silver_Min: 200, Bronze_Min: 100 };
+      document.getElementById('tierNote').textContent =
+        `Rank Tiers — Bronze: ${t.Bronze_Min}+ | Silver: ${t.Silver_Min}+ | Gold: ${t.Gold_Min}+ | Mythic: ${t.Gold_Min + 100}+`;
+
+      const labels = [...KEYS, 'Total_XP'];
+      const values = [...KEYS.map((k) => session.scores[k] ?? 0), session.totalXP];
+
+      const ctx = document.getElementById('marksChart').getContext('2d');
+      if (chart) chart.destroy();
+      chart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [{
+            label: `Marks / XP (Max Total: ${maxXP})`,
+            data: values,
+            backgroundColor: ['#38bdf8', '#818cf8', '#34d399', '#fbbf24', '#f472b6', '#f59e0b']
+          }]
+        },
+        options: {
+          responsive: true,
+          scales: { y: { beginAtZero: true, max: maxXP } }
+        }
+      });
+    }
+
+    function logout() {
+      PortalAudio.play('click');
+      PortalAudio.stopBgm();
+      document.getElementById('bgmBtn').textContent = 'BGM: OFF';
+      session = null;
+      document.getElementById('portalCard').classList.add('hidden');
+      document.getElementById('loginCard').classList.remove('hidden');
+    }
+  </script>
+</body>
+</html>
