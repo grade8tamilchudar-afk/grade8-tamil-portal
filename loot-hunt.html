@@ -60,6 +60,7 @@
     #status { margin-top: 14px; font-size: 14px; color: #38bdf8; }
     @media (max-width: 600px) { .opts { grid-template-columns: 1fr; } .stats { grid-template-columns: 1fr; } }
   </style>
+  <script src="./sounds.js"></script>
 </head>
 <body>
   <div class="wrap">
@@ -68,7 +69,11 @@
         <h2 style="margin:0;">Loot Hunt</h2>
         <div id="studentInfo" style="color:#94a3b8;font-size:13px;margin-top:4px;">Session load වෙමින්...</div>
       </div>
-      <span class="badge">Level 2 • L2_Loot_Hunt</span>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+        <button class="btn secondary" type="button" id="bgmBtn">BGM: OFF</button>
+        <button class="btn secondary" type="button" id="sfxBtn">SFX: ON</button>
+        <span class="badge">Level 2 • L2_Loot_Hunt</span>
+      </div>
     </div>
 
     <div class="stats">
@@ -133,6 +138,28 @@
       let idx = 0, correct = 0, timeLeft = 75, timerId = null, locked = false, finished = false;
       let foundGems = [];
 
+      const bgmBtn = document.getElementById('bgmBtn');
+      const sfxBtn = document.getElementById('sfxBtn');
+
+      function syncAudioButtons(bgmOn) {
+        if (bgmBtn && typeof bgmOn === 'boolean') {
+          bgmBtn.textContent = bgmOn ? 'BGM: ON' : 'BGM: OFF';
+        }
+      }
+
+      if (bgmBtn && window.PortalAudio) {
+        bgmBtn.addEventListener('click', function () {
+          const isOn = PortalAudio.toggleBgm();
+          syncAudioButtons(isOn);
+        });
+      }
+      if (sfxBtn && window.PortalAudio) {
+        sfxBtn.addEventListener('click', function () {
+          const isOn = PortalAudio.toggleSfx();
+          sfxBtn.textContent = isOn ? 'SFX: ON' : 'SFX: OFF';
+        });
+      }
+
       function renderLootChips() {
         const row = document.getElementById('lootRow');
         row.innerHTML = QUESTIONS.map(function (_, i) {
@@ -152,6 +179,12 @@
       }
 
       function beginGame() {
+        if (window.PortalAudio) {
+          PortalAudio.play('click');
+          PortalAudio.play(ACTIVITY_KEY);
+          PortalAudio.startBgm();
+          syncAudioButtons(true);
+        }
         idx = 0; correct = 0; locked = false; finished = false;
         foundGems = new Array(QUESTIONS.length).fill(false);
         document.getElementById('scoreText').textContent = '0';
@@ -193,8 +226,10 @@
           correct++;
           foundGems[idx] = true;
           renderLootChips();
+          if (window.PortalAudio) PortalAudio.play('success');
         } else {
           btn.classList.add('bad');
+          if (window.PortalAudio) PortalAudio.play('error');
         }
         document.getElementById('scoreText').textContent = Math.round((correct / QUESTIONS.length) * 100);
 
@@ -211,6 +246,11 @@
         finished = true;
         clearInterval(timerId);
         const scoreToSave = Math.round((correct / QUESTIONS.length) * 100);
+        if (window.PortalAudio) {
+          PortalAudio.stopBgm();
+          syncAudioButtons(false);
+          PortalAudio.play(scoreToSave >= 80 ? 'rankup' : 'success');
+        }
         document.getElementById('scoreText').textContent = scoreToSave;
         document.getElementById('gameBox').style.display = 'none';
         document.getElementById('resultBox').style.display = 'block';
