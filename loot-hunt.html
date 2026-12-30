@@ -87,7 +87,7 @@
         Grade 8 Tamil වචන, සමාන පද සහ අර්ථ සොයාගැනීමේ ප්‍රශ්න 10ක් සඳහා තත්පර 75ක් ලැබේ. නිවැරදි පිළිතුරු වලින් Loot Gems 10ම එකතු කරන්න.
       </p>
       <div class="actions">
-        <button class="btn" type="button" onclick="beginGame()">Start Game</button>
+        <button class="btn" type="button" id="startBtn">Start Game</button>
         <a class="btn secondary" href="./index.html">Portal Dashboard වෙත</a>
       </div>
     </div>
@@ -105,116 +105,166 @@
       <p id="finalSummary"></p>
       <p id="status"></p>
       <div class="actions">
-        <button class="btn" type="button" onclick="beginGame()">නැවත Play කරන්න</button>
+        <button class="btn" type="button" id="retryBtn">නැවත Play කරන්න</button>
         <a class="btn secondary" href="./index.html">Portal Dashboard වෙත</a>
       </div>
     </div>
   </div>
 
   <script>
-    const ACTIVITY_KEY = 'L2_Loot_Hunt';
-    const sess = JSON.parse(sessionStorage.getItem('g8_active_session') || 'null');
-    document.getElementById('studentInfo').textContent = sess
-      ? `Student: ${sess.studentName} (${sess.studentId})`
-      : 'Demo mode (Login session නැත — Scores sheet එකට save නොවේ)';
+    (function () {
+      const ACTIVITY_KEY = 'L2_Loot_Hunt';
+      let sess = null;
+      try {
+        sess = JSON.parse(sessionStorage.getItem('g8_active_session') || 'null');
+      } catch (e) {}
 
-    const QUESTIONS = [
-      { tamil: 'புதையல்', hint: 'මෙම දෙමළ පදයේ සිංහල තේරුම කුමක්ද?', opts: ['නිධානය', 'වලාකුළ', 'ගඟ', 'පාලම'], ans: 0 },
-      { tamil: 'தேடல் (Search)', hint: 'සොයා බැලීමට ගැළපෙන පදය:', opts: ['பரிசு', 'தேடல்', 'பாடல்', 'கனவு'], ans: 1 },
-      { tamil: 'திறவுகோல்', hint: 'ආරක්ෂිත පෙට්ටියක් විවෘත කරන දෙය:', opts: ['சுவர்', 'கதவு', 'திறவுகோல்', 'ஜன்னல்'], ans: 2 },
-      { tamil: 'விலைமதிப்புள்ள', hint: 'ඉතා වටිනා යන්නෙහි තේරුම:', opts: ['ඉතා වටිනා', 'කුඩා', 'අලුත්', 'දුර'], ans: 0 },
-      { tamil: 'வரைபடம்', hint: 'ගමන් මඟ සොයා ගැනීමට උපකාරී වන දෙය:', opts: ['நாட்குறிப்பு', 'வரைபடம்', 'கடிதம்', 'படம்'], ans: 1 },
-      { tamil: 'வெகுமதி', hint: 'ත්‍යාගය / ත්‍යාග මුදල:', opts: ['தண்டனை', 'கேள்வி', 'வெகுமதி', 'பயணம்'], ans: 2 },
-      { tamil: 'குறிப்பு (Clue)', hint: 'ඉඟියක් සඳහා දෙමළ පදය:', opts: ['குறிப்பு', 'கதை', 'விடை', 'பெயர்'], ans: 0 },
-      { tamil: 'சேகரிப்பு', hint: 'එකතු කිරීම / සංග්‍රහය:', opts: ['பிரிவு', 'சேகரிப்பு', 'முடிவு', 'தொடக்கம்'], ans: 1 },
-      { tamil: 'ரகசியம்', hint: 'රහස යන්නෙහි තේරුම:', opts: ['சத்தம்', 'ஒளி', 'ரகசியம்', 'காற்று'], ans: 2 },
-      { tamil: 'முயற்சி', hint: 'උත්සාහය / වෑයම:', opts: ['முயற்சி', 'ஓய்வு', 'தூக்கம்', 'மறதி'], ans: 0 }
-    ];
+      document.getElementById('studentInfo').textContent = sess
+        ? 'Student: ' + sess.studentName + ' (' + sess.studentId + ')'
+        : 'Demo mode (Login session නැත — Scores sheet එකට save නොවේ)';
 
-    let idx = 0, correct = 0, timeLeft = 75, timerId = null, locked = false, finished = false;
-    let foundGems = [];
+      const QUESTIONS = [
+        { tamil: 'புதையல்', hint: 'මෙම දෙමළ පදයේ සිංහල තේරුම කුමක්ද?', opts: ['නිධානය', 'වලාකුළ', 'ගඟ', 'පාලම'], ans: 0 },
+        { tamil: 'தேடல் (Search)', hint: 'සොයා බැලීමට ගැළපෙන පදය:', opts: ['பரிசு', 'தேடல்', 'பாடல்', 'கனவு'], ans: 1 },
+        { tamil: 'திறவுகோல்', hint: 'ආරක්ෂිත පෙට්ටියක් විවෘත කරන දෙය:', opts: ['சுவர்', 'கதவு', 'திறவுகோல்', 'ஜன்னல்'], ans: 2 },
+        { tamil: 'விலைமதிப்புள்ள', hint: 'ඉතා වටිනා යන්නෙහි තේරුම:', opts: ['ඉතා වටිනා', 'කුඩා', 'අලුත්', 'දුර'], ans: 0 },
+        { tamil: 'வரைபடம்', hint: 'ගමන් මඟ සොයා ගැනීමට උපකාරී වන දෙය:', opts: ['நாட்குறிப்பு', 'வரைபடம்', 'கடிதம்', 'படம்'], ans: 1 },
+        { tamil: 'வெகுமதி', hint: 'ත්‍යාගය / ත්‍යාග මුදල:', opts: ['தண்டனை', 'கேள்வி', 'வெகுமதி', 'பயணம்'], ans: 2 },
+        { tamil: 'குறிப்பு (Clue)', hint: 'ඉඟියක් සඳහා දෙමළ පදය:', opts: ['குறிப்பு', 'கதை', 'விடை', 'பெயர்'], ans: 0 },
+        { tamil: 'சேகரிப்பு', hint: 'එකතු කිරීම / සංග්‍රහය:', opts: ['பிரிவு', 'சேகரிப்பு', 'முடிவு', 'தொடக்கம்'], ans: 1 },
+        { tamil: 'ரகசியம்', hint: 'රහස යන්නෙහි තේරුම:', opts: ['சத்தம்', 'ஒளி', 'ரகசியம்', 'காற்று'], ans: 2 },
+        { tamil: 'முயற்சி', hint: 'උත්සාහය / වෑයම:', opts: ['முயற்சி', 'ஓய்வு', 'தூக்கம்', 'மறதி'], ans: 0 }
+      ];
 
-    function renderLootChips() {
-      const row = document.getElementById('lootRow');
-      row.innerHTML = QUESTIONS.map((_, i) =>
-        `<span class="loot-chip ${foundGems[i] ? 'found' : ''}">Gem ${i + 1}</span>`
-      ).join('');
-    }
+      let idx = 0, correct = 0, timeLeft = 75, timerId = null, locked = false, finished = false;
+      let foundGems = [];
 
-    function startTimer() {
-      clearInterval(timerId);
-      timeLeft = 75;
-      document.getElementById('timer').textContent = timeLeft + 's';
-      timerId = setInterval(() => {
-        timeLeft--;
-        document.getElementById('timer').textContent = Math.max(0, timeLeft) + 's';
-        if (timeLeft <= 0) finishGame();
-      }, 1000);
-    }
-
-    function beginGame() {
-      idx = 0; correct = 0; locked = false; finished = false;
-      foundGems = new Array(QUESTIONS.length).fill(false);
-      document.getElementById('scoreText').textContent = '0';
-      document.getElementById('status').textContent = '';
-      document.getElementById('startBox').style.display = 'none';
-      document.getElementById('resultBox').style.display = 'none';
-      document.getElementById('gameBox').style.display = 'block';
-      renderLootChips();
-      renderQ();
-      startTimer();
-    }
-
-    function renderQ() {
-      locked = false;
-      const q = QUESTIONS[idx];
-      document.getElementById('qNum').textContent = `${idx + 1} /${QUESTIONS.length}`;
-      document.getElementById('wordTamil').textContent = q.tamil;
-      document.getElementById('promptSinhala').textContent = q.hint;
-
-      const optsEl = document.getElementById('opts');
-      optsEl.innerHTML = '';
-      q.opts.forEach((txt, i) => {
-        const b = document.createElement('button');
-        b.type = 'button';
-        b.className = 'opt';
-        b.textContent = txt;
-        b.onclick = () => pick(i, b);
-        optsEl.appendChild(b);
-      });
-    }
-
-    function pick(i, btn) {
-      if (locked || finished) return;
-      locked = true;
-      const ans = QUESTIONS[idx].ans;
-      const all = [...document.querySelectorAll('button.opt')];
-      all[ans].classList.add('ok');
-      if (i === ans) {
-        correct++;
-        foundGems[idx] = true;
-        renderLootChips();
-      } else {
-        btn.classList.add('bad');
+      function renderLootChips() {
+        const row = document.getElementById('lootRow');
+        row.innerHTML = QUESTIONS.map(function (_, i) {
+          return '<span class="loot-chip ' + (foundGems[i] ? 'found' : '') + '">Gem ' + (i + 1) + '</span>';
+        }).join('');
       }
-      document.getElementById('scoreText').textContent = Math.round((correct / QUESTIONS.length) * 100);
 
-      setTimeout(() => {
+      function startTimer() {
+        clearInterval(timerId);
+        timeLeft = 75;
+        document.getElementById('timer').textContent = timeLeft + 's';
+        timerId = setInterval(function () {
+          timeLeft--;
+          document.getElementById('timer').textContent = Math.max(0, timeLeft) + 's';
+          if (timeLeft <= 0) finishGame();
+        }, 1000);
+      }
+
+      function beginGame() {
+        idx = 0; correct = 0; locked = false; finished = false;
+        foundGems = new Array(QUESTIONS.length).fill(false);
+        document.getElementById('scoreText').textContent = '0';
+        document.getElementById('status').textContent = '';
+        document.getElementById('startBox').style.display = 'none';
+        document.getElementById('resultBox').style.display = 'none';
+        document.getElementById('gameBox').style.display = 'block';
+        renderLootChips();
+        renderQ();
+        startTimer();
+      }
+
+      function renderQ() {
+        locked = false;
+        const q = QUESTIONS[idx];
+        document.getElementById('qNum').textContent = (idx + 1) + ' / ' + QUESTIONS.length;
+        document.getElementById('wordTamil').textContent = q.tamil;
+        document.getElementById('promptSinhala').textContent = q.hint;
+
+        const optsEl = document.getElementById('opts');
+        optsEl.innerHTML = '';
+        q.opts.forEach(function (txt, i) {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'opt';
+          b.textContent = txt;
+          b.addEventListener('click', function () { pick(i, b); });
+          optsEl.appendChild(b);
+        });
+      }
+
+      function pick(i, btn) {
+        if (locked || finished) return;
+        locked = true;
+        const ans = QUESTIONS[idx].ans;
+        const all = Array.prototype.slice.call(document.querySelectorAll('button.opt'));
+        all[ans].classList.add('ok');
+        if (i === ans) {
+          correct++;
+          foundGems[idx] = true;
+          renderLootChips();
+        } else {
+          btn.classList.add('bad');
+        }
+        document.getElementById('scoreText').textContent = Math.round((correct / QUESTIONS.length) * 100);
+
+        setTimeout(function () {
+          if (finished) return;
+          idx++;
+          if (idx < QUESTIONS.length) renderQ();
+          else finishGame();
+        }, 650);
+      }
+
+      async function finishGame() {
         if (finished) return;
-        idx++;
-        if (idx < QUESTIONS.length) renderQ();
-        else finishGame();
-      }, 650);
-    }
+        finished = true;
+        clearInterval(timerId);
 
-    async function finishGame() {
-      if (finished) return;
-      finished = true;
-      clearInterval(timerId);
+        const scoreToSave = Math.round((correct / QUESTIONS.length) * 100);
+        document.getElementById('scoreText').textContent = scoreToSave;
+        document.getElementById('gameBox').style.display = 'none';
+        document.getElementById('resultBox').style.display = 'block';
+        document.getElementById('finalSummary').textContent =
+          'Gems collected: ' + correct + ' / ' + QUESTIONS.length + ' • Final Score: ' + scoreToSave + ' / 100';
 
-      const scoreToSave = Math.round((correct / QUESTIONS.length) * 100);
-      document.getElementById('scoreText').textContent = scoreToSave;
-      document.getElementById('gameBox').style.display = 'none';
-      document.getElementById('resultBox').style.display = 'block';
-      document.getElementById('finalSummary').textContent =
-        `Gems collected: ${correct} /${QUESTIONS.length} • Final Score:
+        await saveScoreToSheet(scoreToSave);
+      }
+
+      async function saveScoreToSheet(score) {
+        const status = document.getElementById('status');
+        if (!sess || !sess.apiUrl) {
+          status.textContent = 'Session නොමැති නිසා sheet එකට save නොවුණි.';
+          return;
+        }
+        if (score === 0) {
+          status.textContent = 'Score එක 0 බැවින් පරණ marks overwrite නොකරන ලදී. නැවත play කරන්න.';
+          return;
+        }
+        status.textContent = 'Scores sheet එකට save වෙමින්...';
+        try {
+          const params = new URLSearchParams(window.location.search);
+          const key = params.get('key') || sess.activityKey || ACTIVITY_KEY;
+          const res = await fetch(sess.apiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+              action: 'saveScore',
+              studentId: sess.studentId,
+              studentName: sess.studentName,
+              password: sess.password,
+              activityKey: key,
+              score: score
+            })
+          });
+          const data = await res.json();
+          status.textContent = data.ok
+            ? 'Saved! Total XP: ' + data.totalXP + ' • Rank: ' + data.rankTier
+            : 'Error: ' + (data.error || 'Save failed');
+        } catch (e) {
+          status.textContent = 'Network error: ' + e.message;
+        }
+      }
+
+      document.getElementById('startBtn').addEventListener('click', beginGame);
+      document.getElementById('retryBtn').addEventListener('click', beginGame);
+    })();
+  </script>
+</body>
+</html>
