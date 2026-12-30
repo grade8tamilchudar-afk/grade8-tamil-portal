@@ -3,329 +3,516 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Grade 8 Tamil Portal — Tamizh Chudar</title>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <title>Grade 8 Tamil Portal — Tamizh Chudar Academy</title>
   <style>
-    :root {
-      --bg: #0f172a;
-      --card: #1e293b;
-      --inner: #0f172a;
-      --accent: #f59e0b;
-      --accent-hover: #fbbf24;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --border: #334155;
-    }
+    * { box-sizing: border-box; }
     body {
-      font-family: system-ui, -apple-system, sans-serif;
-      background: var(--bg);
-      color: var(--text);
       margin: 0;
-      padding: 24px;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #0b1120;
+      color: #e2e8f0;
+      padding: 20px;
+    }
+    .container {
+      max-width: 1020px;
+      margin: 0 auto;
     }
     .card {
-      max-width: 860px;
-      margin: 0 auto 20px;
-      background: var(--card);
-      border-radius: 14px;
+      background: #111827;
+      border: 1px solid #1f2937;
+      border-radius: 16px;
       padding: 24px;
-      box-shadow: 0 12px 32px rgba(0,0,0,.38);
-      border: 1px solid var(--border);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
     }
     .top-bar {
       display: flex;
       justify-content: space-between;
-      align-items: center;
+      align-items: flex-start;
       flex-wrap: wrap;
       gap: 12px;
+      margin-bottom: 18px;
     }
-    input, button, select {
-      padding: 10px 14px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      font-size: 15px;
-    }
-    input, select {
-      background: var(--inner);
-      color: var(--text);
-      width: 100%;
-      box-sizing: border-box;
-      margin-bottom: 12px;
-    }
-    button {
-      background: var(--accent);
+    h1, h2, h3 { margin: 0; }
+    .muted { color: #94a3b8; font-size: 13px; margin-top: 4px; }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    .btn {
+      background: #f59e0b;
       color: #0f172a;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 10px;
       font-weight: 700;
       cursor: pointer;
-      border: none;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
     }
-    button:hover { background: var(--accent-hover); }
-    button.secondary { background: var(--border); color: var(--text); }
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
-      gap: 12px;
-      margin: 16px 0 20px;
+    .btn:hover { filter: brightness(1.05); }
+    .btn.secondary {
+      background: #1e293b;
+      color: #e2e8f0;
+      border: 1px solid #334155;
+      font-weight: 600;
     }
-    .stat {
-      background: var(--inner);
-      padding: 14px;
+    .btn.sm { padding: 8px 12px; font-size: 13px; border-radius: 8px; }
+    input, select {
+      width: 100%;
+      background: #0f172a;
+      color: #f8fafc;
+      border: 1px solid #334155;
       border-radius: 10px;
-      border: 1px solid var(--border);
+      padding: 12px 14px;
+      font-size: 15px;
+      outline: none;
     }
-    .stat small { color: var(--muted); display: block; margin-bottom: 4px; }
-    .hidden { display: none; }
-    .err { color: #f87171; margin-top: 8px; font-weight: 600; }
-    .status { color: #34d399; margin-top: 8px; font-size: 14px; }
-    .tier-note { color: var(--muted); font-size: 13px; margin-top: 8px; }
+    input:focus, select:focus { border-color: #f59e0b; }
+    .form-grid { display: grid; gap: 12px; margin-top: 16px; }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .stat-box {
+      background: #0f172a;
+      border: 1px solid #1e293b;
+      border-radius: 12px;
+      padding: 14px;
+    }
+    .stat-box small { color: #94a3b8; display: block; font-size: 12px; }
+    .stat-box strong { font-size: 22px; color: #f8fafc; display: block; margin-top: 4px; }
+    .chart-box {
+      background: #0f172a;
+      border: 1px solid #1e293b;
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 22px;
+    }
+    .bars {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 10px;
+      align-items: end;
+      height: 210px;
+      padding-top: 20px;
+      border-bottom: 1px solid #334155;
+    }
+    .bar-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      height: 100%;
+      justify-content: flex-end;
+      gap: 6px;
+    }
+    .bar {
+      width: 100%;
+      max-width: 68px;
+      background: #38bdf8;
+      border-radius: 8px 8px 0 0;
+      min-height: 4px;
+      transition: height 0.35s ease;
+    }
+    .bar.xp { background: #f59e0b; }
+    .bar-val { font-size: 12px; color: #cbd5e1; font-weight: 600; }
+    .bar-lbl { font-size: 11px; color: #94a3b8; text-align: center; word-break: break-word; }
+    .activities-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .act-card {
+      background: #0f172a;
+      border: 1px solid #1e293b;
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .act-level { font-size: 12px; color: #38bdf8; font-weight: 600; }
+    .act-title { font-size: 17px; font-weight: 700; margin-top: 4px; color: #f8fafc; }
+    .act-score { font-size: 13px; color: #94a3b8; margin-top: 6px; }
+    .divider { border: 0; border-top: 1px solid #1e293b; margin: 22px 0; }
+    .status { margin-top: 12px; font-size: 14px; color: #38bdf8; min-height: 20px; }
+    .error { color: #f87171; }
+    .test-row {
+      display: grid;
+      grid-template-columns: 1fr 120px auto;
+      gap: 10px;
+      align-items: center;
+    }
+    @media (max-width: 720px) {
+      .bars { grid-template-columns: repeat(3, 1fr); height: auto; gap: 14px; }
+      .bar { height: 12px !important; max-width: 100%; border-radius: 6px; }
+      .test-row { grid-template-columns: 1fr; }
+    }
   </style>
 </head>
 <body>
-  <div id="loginCard" class="card">
-    <div class="top-bar">
-      <div>
-        <h2 style="margin:0;">Grade 8 Tamil Portal — Activities Login</h2>
-        <small style="color:var(--muted);">Tamizh Chudar Academy • Common Activity Password Access</small>
+  <div class="container">
+    <!-- LOGIN CARD -->
+    <div class="card" id="loginCard" style="max-width: 640px; margin: 24px auto;">
+      <div class="top-bar">
+        <div>
+          <h1>Grade 8 Tamil Portal — Activities Login</h1>
+          <div class="muted">Tamizh Chudar Academy • Common Activity Password Access</div>
+        </div>
+        <button class="btn secondary sm" type="button" id="soundToggleBtn" onclick="toggleSoundMaster()">Sound: ON</button>
       </div>
-      <button id="soundToggleLogin" class="secondary" onclick="toggleSound()">Sound: ON</button>
+
+      <p class="muted" style="font-size:14px;">
+        ඔබේ <strong>Student ID</strong>, <strong>Name</strong> සහ WhatsApp හරහා ගුරුවරයා එවූ <strong>Activity Password</strong> ඇතුළත් කරන්න.
+      </p>
+
+      <div class="form-grid">
+        <input id="studentIdInput" type="text" placeholder="Student ID (උදා: G801)" autocomplete="username" />
+        <input id="studentNameInput" type="text" placeholder="Name (උදා: Anusara)" />
+        <input id="passwordInput" type="password" placeholder="Activity Password (WhatsApp එකේ එවූ එක)" />
+        <button class="btn" type="button" id="loginBtn" onclick="loginStudent()">Activities වෙත පිවිසෙන්න</button>
+      </div>
+      <div class="status" id="loginStatus"></div>
     </div>
 
-    <p style="margin-top:14px;">
-      ඔබේ <strong>Student ID</strong>, <strong>Name</strong> සහ WhatsApp හරහා ගුරුවරයා එවූ <strong>Activity Password</strong> ඇතුළත් කරන්න.
-    </p>
-    <input id="studentId" placeholder="Student ID (උදා: G801)" />
-    <input id="studentName" placeholder="Name (උදා: Anusara)" />
-    <input id="activityPassword" type="password" placeholder="Activity Password (WhatsApp එකේ එවූ එක)" />
-    <button onclick="login()">Activities වෙත පිවිසෙන්න</button>
-    <div id="loginErr" class="err"></div>
+    <!-- PORTAL DASHBOARD -->
+    <div class="card" id="portalCard" style="display:none;">
+      <div class="top-bar">
+        <div>
+          <h2 id="studentHeading">Anusara (G801)</h2>
+          <div id="rankText" style="color:#f59e0b;font-weight:700;margin-top:4px;">Rank Tier: Starter</div>
+        </div>
+        <div class="row">
+          <button class="btn secondary sm" type="button" id="bgmBtn" onclick="toggleBgm()">BGM: OFF</button>
+          <button class="btn secondary sm" type="button" id="sfxBtn" onclick="toggleSfx()">SFX: ON</button>
+          <button class="btn secondary sm" type="button" onclick="refreshSession()">Refresh</button>
+          <button class="btn secondary sm" type="button" onclick="logoutStudent()">Logout</button>
+        </div>
+      </div>
+
+      <div class="stats-grid" id="statsGrid"></div>
+
+      <div class="chart-box">
+        <div class="muted" style="text-align:center;margin-bottom:8px;">Marks / XP (Max Total: 500)</div>
+        <div class="bars" id="barsChart"></div>
+        <div class="muted" style="text-align:center;margin-top:14px;">
+          Rank Tiers — Bronze: 100+ | Silver: 200+ | Gold: 350+ | Mythic: 450+
+        </div>
+      </div>
+
+      <hr class="divider" />
+
+      <div class="top-bar" style="margin-bottom:14px;">
+        <div>
+          <h3>Activities (5)</h3>
+          <div class="muted">Start Activity ඔබා game එක සම්පූර්ණ කරන්න. Score එක auto-save වේ.</div>
+        </div>
+        <button class="btn secondary sm" type="button" onclick="toggleScoreTest()">Test Score Box</button>
+      </div>
+
+      <div class="activities-grid" id="activitiesGrid"></div>
+
+      <div id="scoreTestWrap" style="display:none;">
+        <hr class="divider" />
+        <h3 style="margin-bottom:10px;">Quick Activity Score Test</h3>
+        <div class="test-row">
+          <select id="testActivitySelect">
+            <option value="L1_Party_Speedrun">Party Prep Speedrun</option>
+            <option value="L1_Future_Boss">Future Boss</option>
+            <option value="L2_Rescue_Order">Rescue Order</option>
+            <option value="L2_Loot_Hunt">Loot Hunt</option>
+            <option value="L2_Inbox_Quest">Inbox Quest</option>
+          </select>
+          <input id="testScoreInput" type="number" min="0" max="100" value="85" />
+          <button class="btn" type="button" onclick="saveTestScore()">Save Score</button>
+        </div>
+        <div class="status" id="testStatus"></div>
+      </div>
+    </div>
   </div>
 
-  <div id="portalCard" class="card hidden">
-    <div class="top-bar">
-      <div>
-        <h2 id="welcomeText" style="margin:0;"></h2>
-        <small id="rankText" style="color:var(--accent); font-weight:700;"></small>
-      </div>
-      <div style="display:flex; gap:8px; flex-wrap:wrap;">
-        <button id="bgmBtn" class="secondary" onclick="toggleBgm()">BGM: OFF</button>
-        <button id="soundTogglePortal" class="secondary" onclick="toggleSound()">SFX: ON</button>
-        <button class="secondary" onclick="logout()">Logout</button>
-      </div>
-    </div>
-
-    <div class="grid">
-      <div class="stat">
-        <small>Total XP</small>
-        <strong id="totalXP" style="font-size:24px;">0</strong> / <span id="maxXPLabel">500</span>
-      </div>
-      <div class="stat"><small>L1 Party Speedrun</small><strong id="s_L1_Party_Speedrun">0</strong> / 100</div>
-      <div class="stat"><small>L1 Future Boss</small><strong id="s_L1_Future_Boss">0</strong> / 100</div>
-      <div class="stat"><small>L2 Rescue Order</small><strong id="s_L2_Rescue_Order">0</strong> / 100</div>
-      <div class="stat"><small>L2 Loot Hunt</small><strong id="s_L2_Loot_Hunt">0</strong> / 100</div>
-      <div class="stat"><small>L2 Inbox Quest</small><strong id="s_L2_Inbox_Quest">0</strong> / 100</div>
-    </div>
-
-    <canvas id="marksChart" height="125"></canvas>
-    <div id="tierNote" class="tier-note"></div>
-
-    <hr style="border-color:var(--border); margin:22px 0;" />
-    <h3>Quick Activity Score Test</h3>
-    <div style="display:flex; gap:10px; flex-wrap:wrap;">
-      <select id="activitySelect" style="flex:2; margin:0;" onchange="PortalAudio.play('click')">
-        <option value="L1_Party_Speedrun">Party Prep Speedrun</option>
-        <option value="L1_Future_Boss">Future Tense Boss Fight</option>
-        <option value="L2_Rescue_Order">Rescue Replay: Cutscene Order</option>
-        <option value="L2_Loot_Hunt">Gift Loot & Clue Hunt</option>
-        <option value="L2_Inbox_Quest">Inbox Raid: Reply Quest</option>
-      </select>
-      <input id="scoreInput" type="number" min="0" max="100" value="85" style="width:110px; margin:0;" />
-      <button onclick="submitScore()">Save Score</button>
-    </div>
-    <div id="saveStatus" class="status"></div>
-  </div>
-
-  <script src="./sounds.js"></script>
+  <script src="./sounds.js" onerror="window.__NO_SOUNDS__ = true;"></script>
   <script>
-    const API_URL = 'https://script.google.com/macros/s/AKfycbzMV5hOTIvu3EEcwNwUmzTQLEZuHGKEmbF-VvTpAJsdpAmciezRNjyuSrbFIsmpP5Tjzw/exec';
-    const KEYS = [
-      'L1_Party_Speedrun',
-      'L1_Future_Boss',
-      'L2_Rescue_Order',
-      'L2_Loot_Hunt',
-      'L2_Inbox_Quest'
+    // Replace with your Apps Script /exec URL if not already stored in session
+    const DEFAULT_API_URL = localStorage.getItem('g8_api_url') || '';
+    const SESSION_KEY = 'g8_active_session';
+
+    const ACTIVITIES = [
+      { key: 'L1_Party_Speedrun', title: 'Party Prep Speedrun', level: 'Level 1', file: 'party-speedrun.html' },
+      { key: 'L1_Future_Boss',    title: 'Future Boss',         level: 'Level 1', file: 'future-boss.html' },
+      { key: 'L2_Rescue_Order',   title: 'Rescue Order',        level: 'Level 2', file: 'rescue-order.html' },
+      { key: 'L2_Loot_Hunt',      title: 'Loot Hunt',           level: 'Level 2', file: 'loot-hunt.html' },
+      { key: 'L2_Inbox_Quest',    title: 'Inbox Quest',         level: 'Level 2', file: 'inbox-quest.html' }
     ];
 
     let session = null;
-    let chart = null;
+    let soundOn = true;
+    let bgmOn = false;
+    let sfxOn = true;
 
-    function toggleSound() {
-      const enabled = PortalAudio.toggleSfx();
-      document.getElementById('soundToggleLogin').textContent = `Sound: ${enabled ? 'ON' : 'OFF'}`;
-      document.getElementById('soundTogglePortal').textContent = `SFX: ${enabled ? 'ON' : 'OFF'}`;
-      if (enabled) PortalAudio.play('click');
+    function playSfx(name) {
+      if (!soundOn || !sfxOn) return;
+      try {
+        if (window.PortalSounds && typeof window.PortalSounds[name] === 'function') {
+          window.PortalSounds[name]();
+        }
+      } catch (_) {}
+    }
+
+    function updateSoundButtons() {
+      const sBtn = document.getElementById('soundToggleBtn');
+      const bBtn = document.getElementById('bgmBtn');
+      const xBtn = document.getElementById('sfxBtn');
+      if (sBtn) sBtn.textContent = `Sound: ${soundOn ? 'ON' : 'OFF'}`;
+      if (bBtn) bBtn.textContent = `BGM: ${bgmOn ? 'ON' : 'OFF'}`;
+      if (xBtn) xBtn.textContent = `SFX: ${sfxOn ? 'ON' : 'OFF'}`;
+    }
+
+    function toggleSoundMaster() {
+      soundOn = !soundOn;
+      if (!soundOn) bgmOn = false;
+      updateSoundButtons();
     }
 
     function toggleBgm() {
-      const playing = PortalAudio.toggleBgm();
-      document.getElementById('bgmBtn').textContent = `BGM: ${playing ? 'ON' : 'OFF'}`;
+      bgmOn = !bgmOn;
+      if (bgmOn) soundOn = true;
+      updateSoundButtons();
+      try {
+        if (window.PortalSounds) {
+          if (bgmOn && typeof window.PortalSounds.startBgm === 'function') window.PortalSounds.startBgm();
+          if (!bgmOn && typeof window.PortalSounds.stopBgm === 'function') window.PortalSounds.stopBgm();
+        }
+      } catch (_) {}
     }
 
-    async function apiCall(payload) {
-      if (API_URL.startsWith('YOUR_')) {
-        const defaults = { Max_XP: 500, Gold_Min: 350, Silver_Min: 200, Bronze_Min: 100 };
-        if (payload.action === 'login') {
-          return {
-            ok: true,
-            student: {
-              studentId: payload.studentId || 'G801',
-              studentName: payload.studentName || 'Anusara'
-            },
-            scores: {
-              L1_Party_Speedrun: 70,
-              L1_Future_Boss: 80,
-              L2_Rescue_Order: 65,
-              L2_Loot_Hunt: 75,
-              L2_Inbox_Quest: 60
-            },
-            totalXP: 350,
-            maxXP: 500,
-            rankTier: 'Gold',
-            thresholds: defaults
-          };
-        }
-        session.scores[payload.activityKey] = Math.max(
-          session.scores[payload.activityKey] || 0,
-          Math.min(100, Math.max(0, Number(payload.score) || 0))
-        );
-        session.totalXP = KEYS.reduce((sum, k) => sum + (session.scores[k] || 0), 0);
-        const t = session.thresholds || defaults;
-        session.rankTier =
-          session.totalXP >= (t.Gold_Min + 100) ? 'Mythic' :
-          session.totalXP >= t.Gold_Min ? 'Gold' :
-          session.totalXP >= t.Silver_Min ? 'Silver' :
-          session.totalXP >= t.Bronze_Min ? 'Bronze' : 'Starter';
-        return {
-          ok: true,
-          scores: session.scores,
-          totalXP: session.totalXP,
-          maxXP: session.maxXP || 500,
-          rankTier: session.rankTier,
-          thresholds: t
-        };
-      }
+    function toggleSfx() {
+      sfxOn = !sfxOn;
+      updateSoundButtons();
+    }
 
-      const res = await fetch(API_URL, {
+    function toggleScoreTest() {
+      const el = document.getElementById('scoreTestWrap');
+      el.style.display = (el.style.display === 'none') ? 'block' : 'none';
+    }
+
+    function normalizeScores(raw = {}) {
+      const out = {};
+      ACTIVITIES.forEach(a => {
+        const val = Number(raw[a.key] ?? 0);
+        out[a.key] = Number.isFinite(val) ? val : 0;
+      });
+      return out;
+    }
+
+    function computeRank(totalXp) {
+      if (totalXp >= 450) return 'Mythic';
+      if (totalXp >= 350) return 'Gold';
+      if (totalXp >= 200) return 'Silver';
+      if (totalXp >= 100) return 'Bronze';
+      return 'Starter';
+    }
+
+    async function callApi(apiUrl, payload) {
+      const res = await fetch(apiUrl, {
         method: 'POST',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify(payload)
       });
-      return res.json();
+      return await res.json();
     }
 
-    async function login() {
-      const errEl = document.getElementById('loginErr');
-      errEl.textContent = '';
-      PortalAudio.play('click');
+    async function loginStudent() {
+      const studentId = document.getElementById('studentIdInput').value.trim();
+      const studentName = document.getElementById('studentNameInput').value.trim();
+      const password = document.getElementById('passwordInput').value.trim();
+      const statusEl = document.getElementById('loginStatus');
 
-      const studentId = document.getElementById('studentId').value.trim();
-      const studentName = document.getElementById('studentName').value.trim();
-      const password = document.getElementById('activityPassword').value.trim();
-
-      const data = await apiCall({ action: 'login', studentId, studentName, password });
-      if (!data.ok) {
-        PortalAudio.play('error');
-        errEl.textContent = data.error || 'Login failed';
+      if (!studentId || !studentName || !password) {
+        statusEl.textContent = 'Student ID, Name සහ Password තුනම ඇතුළත් කරන්න.';
+        statusEl.className = 'status error';
         return;
       }
 
-      PortalAudio.play('login');
-      session = { ...data, activityPassword: password };
-      document.getElementById('loginCard').classList.add('hidden');
-      document.getElementById('portalCard').classList.remove('hidden');
-      renderPortal();
-    }
-
-    async function submitScore() {
-      const statusEl = document.getElementById('saveStatus');
-      statusEl.textContent = 'Saving...';
-
-      const activityKey = document.getElementById('activitySelect').value;
-      const score = Number(document.getElementById('scoreInput').value);
-
-      PortalAudio.play(activityKey);
-      const data = await apiCall({
-        action: 'saveScore',
-        studentId: session.student.studentId,
-        activityPassword: session.activityPassword,
-        activityKey,
-        score
-      });
-
-      if (!data.ok) {
-        PortalAudio.play('error');
-        statusEl.textContent = data.error || 'Save failed';
+      const existing = JSON.parse(sessionStorage.getItem(SESSION_KEY) || 'null');
+      const apiUrl = existing?.apiUrl || DEFAULT_API_URL;
+      if (!apiUrl) {
+        statusEl.textContent = 'API URL සොයාගත නොහැක. කලින් login වූ session එකක් පරීක්ෂා කරන්න.';
+        statusEl.className = 'status error';
         return;
       }
 
-      const prevRank = session.rankTier;
-      session.scores = data.scores;
-      session.totalXP = data.totalXP;
-      session.maxXP = data.maxXP || session.maxXP || 500;
-      session.rankTier = data.rankTier;
-      session.thresholds = data.thresholds || session.thresholds;
+      statusEl.textContent = 'Login වෙමින්...';
+      statusEl.className = 'status';
 
-      PortalAudio.play(data.rankTier !== prevRank ? 'rankup' : 'success');
-      statusEl.textContent = `Saved! New Total XP: ${session.totalXP}/${session.maxXP} (${session.rankTier})`;
-      renderPortal();
-    }
+      try {
+        const data = await callApi(apiUrl, {
+          action: 'login',
+          studentId,
+          studentName,
+          password
+        });
 
-    function renderPortal() {
-      const maxXP = Number(session.maxXP) || 500;
-      document.getElementById('welcomeText').textContent =
-        `${session.student.studentName} (${session.student.studentId})`;
-      document.getElementById('rankText').textContent = `Rank Tier: ${session.rankTier}`;
-      document.getElementById('totalXP').textContent = session.totalXP;
-      document.getElementById('maxXPLabel').textContent = maxXP;
-
-      KEYS.forEach((k) => {
-        const el = document.getElementById('s_' + k);
-        if (el) el.textContent = session.scores[k] ?? 0;
-      });
-
-      const t = session.thresholds || { Gold_Min: 350, Silver_Min: 200, Bronze_Min: 100 };
-      document.getElementById('tierNote').textContent =
-        `Rank Tiers — Bronze: ${t.Bronze_Min}+ | Silver: ${t.Silver_Min}+ | Gold: ${t.Gold_Min}+ | Mythic: ${t.Gold_Min + 100}+`;
-
-      const labels = [...KEYS, 'Total_XP'];
-      const values = [...KEYS.map((k) => session.scores[k] ?? 0), session.totalXP];
-
-      const ctx = document.getElementById('marksChart').getContext('2d');
-      if (chart) chart.destroy();
-      chart = new Chart(ctx, {
-        type: 'bar',
-        data: {
-          labels,
-          datasets: [{
-            label: `Marks / XP (Max Total: ${maxXP})`,
-            data: values,
-            backgroundColor: ['#38bdf8', '#818cf8', '#34d399', '#fbbf24', '#f472b6', '#f59e0b']
-          }]
-        },
-        options: {
-          responsive: true,
-          scales: { y: { beginAtZero: true, max: maxXP } }
+        if (!data.ok) {
+          statusEl.textContent = data.error || 'Login අසාර්ථකයි.';
+          statusEl.className = 'status error';
+          return;
         }
-      });
+
+        const scores = normalizeScores(data.scores || data);
+        const totalXP = Number(data.totalXP ?? Object.values(scores).reduce((a, b) => a + b, 0));
+
+        session = {
+          studentId: data.studentId || studentId,
+          studentName: data.studentName || studentName,
+          password,
+          apiUrl: data.apiUrl || apiUrl,
+          scores,
+          totalXP,
+          rankTier: data.rankTier || computeRank(totalXP)
+        };
+
+        localStorage.setItem('g8_api_url', session.apiUrl);
+        sessionStorage.setItem(SESSION_KEY, JSON.stringify(session));
+
+        playSfx('login');
+        renderPortal();
+      } catch (err) {
+        statusEl.textContent = 'Network error: ' + err.message;
+        statusEl.className = 'status error';
+      }
     }
 
-    function logout() {
-      PortalAudio.play('click');
-      PortalAudio.stopBgm();
-      document.getElementById('bgmBtn').textContent = 'BGM: OFF';
-      session = null;
-      document.getElementById('portalCard').classList.add('hidden');
-      document.getElementById('loginCard').classList.remove('hidden');
+    async function refreshSession() {
+      if (!session) return;
+      try {
+        const data = await callApi(session.apiUrl, {
+          action: 'login',
+          studentId: session.studentId,
+          studentName: session.studentName,
+          password: session.password
+        });
+        if (data.ok) {
+          session.scores = normalizeScores(data.scores || data);
+          session.totalXP = Number(data.totalXP ?? Object.values(session.scores).reduce((a, b) => a + b, 0));
+          session.rankTier = data.rankTier || computeRank(session.totalXP);
+          sessionStorage.setItem(SESSION_KEY, JSON.stringify(session));
+          renderPortal();
+        }
+      } catch (_) {}
     }
-  </script>
-</body>
-</html>
+
+    function logoutStudent() {
+      session = null;
+      sessionStorage.removeItem(SESSION_KEY);
+      document.getElementById('portalCard').style.display = 'none';
+      document.getElementById('loginCard').style.display = 'block';
+      document.getElementById('loginStatus').textContent = '';
+    }
+
+    function renderStats() {
+      const grid = document.getElementById('statsGrid');
+      const cards = [
+        { label: 'Total XP', value: `${session.totalXP} / 500` },
+        ...ACTIVITIES.map(a => ({ label: a.title, value: `${session.scores[a.key] ?? 0} / 100` }))
+      ];
+      grid.innerHTML = cards.map(c => `
+        <div class="stat-box">
+          <small>${c.label}</small>
+          <strong>${c.value}</strong>
+        </div>
+      `).join('');
+    }
+
+    function renderChart() {
+      const barsEl = document.getElementById('barsChart');
+      const items = [
+        ...ACTIVITIES.map(a => ({ label: a.key, val: session.scores[a.key] ?? 0, max: 100, isXp: false })),
+        { label: 'Total_XP', val: session.totalXP, max: 500, isXp: true }
+      ];
+      barsEl.innerHTML = items.map(it => {
+        const pct = Math.max(2, Math.min(100, Math.round((it.val / it.max) * 100)));
+        return `
+          <div class="bar-col">
+            <div class="bar-val">${it.val}</div>
+            <div class="bar ${it.isXp ? 'xp' : ''}" style="height:${pct}%"></div>
+            <div class="bar-lbl">${it.label}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderActivities() {
+      const grid = document.getElementById('activitiesGrid');
+      grid.innerHTML = ACTIVITIES.map(act => {
+        const score = session.scores[act.key] ?? 0;
+        return `
+          <div class="act-card">
+            <div>
+              <div class="act-level">${act.level}</div>
+              <div class="act-title">${act.title}</div>
+              <div class="act-score">Score: <strong>${score}</strong> / 100</div>
+            </div>
+            <button class="btn" type="button" onclick="openActivity('${act.file}', '${act.key}')">
+              Start Activity
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openActivity(file, activityKey) {
+      if (!session) return;
+      playSfx('click');
+      sessionStorage.setItem(SESSION_KEY, JSON.stringify({
+        studentId: session.studentId,
+        studentName: session.studentName,
+        password: session.password,
+        activityKey,
+        apiUrl: session.apiUrl,
+        scores: session.scores,
+        totalXP: session.totalXP,
+        rankTier: session.rankTier
+      }));
+      window.location.href = `./${file}?key=${encodeURIComponent(activityKey)}`;
+    }
+
+    async function saveTestScore() {
+      if (!session) return;
+      const activityKey = document.getElementById('testActivitySelect').value;
+      const score = Math.max(0, Math.min(100, Number(document.getElementById('testScoreInput').value || 0)));
+      const statusEl = document.getElementById('testStatus');
+
+      statusEl.textContent = 'Saving...';
+      statusEl.className = 'status';
+
+      try {
+        const data = await callApi(session.apiUrl, {
+          action: 'saveScore',
+          studentId: session.studentId,
+          studentName: session.studentName,
+          password: session.password,
+          activityKey,
+          score
+        });
+
+        if (!data.ok) {
+          statusEl.textContent = data.error || 'Save failed.';
+          statusEl.className = 'status error';
+          return;
+        }
+
+        session.scores[activityKey] = score;
+        session.totalXP = Number(data.totalXP ?? Object.values(session.scores).reduce((a, b) => a + b, 0));
+        session.rankTier = data.rankTier || computeRank(session.totalXP);
+        sessionStorage.setItem(SESSION_KEY, JSON.stringify(session));
+
+        playSfx('save');
+        statusEl.textContent = `Saved! Total XP: ${session.totalXP} • Rank: ${session.rankTier}`;
+        renderStats();
+        renderChart();
+        renderActivities();
+      } catch (err) {
+        statusEl.textContent = 'Network error: '
