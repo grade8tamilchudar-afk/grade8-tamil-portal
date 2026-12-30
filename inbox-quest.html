@@ -79,10 +79,10 @@
     <div class="card" id="startBox">
       <h3 style="margin-top:0;">Message Inbox Challenge — සූදානම්ද?</h3>
       <p style="color:#94a3b8;margin-top:0;">
-        දෙමළ පණිවිඩ / emails වල අදහස සහ නිවැරදි ප්‍රතිචාරය තෝරාගැනීමේ ප්‍රශ්න 10ක් සඳහා තත්පර 80ක් ලැබේ.
+        දෙමළ පණිවිඩ වල අදහස සහ නිවැරදි ප්‍රතිචාරය තෝරාගැනීමේ ප්‍රශ්න 10ක් සඳහා තත්පර 80ක් ලැබේ.
       </p>
       <div class="actions">
-        <button class="btn" type="button" onclick="beginGame()">Start Game</button>
+        <button class="btn" type="button" id="startBtn">Start Game</button>
         <a class="btn secondary" href="./index.html">Portal Dashboard වෙත</a>
       </div>
     </div>
@@ -92,7 +92,7 @@
         <div class="msg-meta" id="msgMeta">From: ஆசிரியர் • Subject: வகுப்பு</div>
         <div class="tamil" id="wordTamil">நாளை காலை 8 மணிக்கு வகுப்பு தொடங்கும்.</div>
       </div>
-      <div class="hint" id="promptSinhala">මෙම පණිවිඩයේ තේරුම කුමක්ද?</div>
+      <div class="hint" id="promptSinhala">සரியான பதிலைத் தேர்ந்தெடுக்கவும்.</div>
       <div class="opts" id="opts"></div>
     </div>
 
@@ -101,146 +101,148 @@
       <p id="finalSummary"></p>
       <p id="status"></p>
       <div class="actions">
-        <button class="btn" type="button" onclick="beginGame()">නැවත Play කරන්න</button>
+        <button class="btn" type="button" id="retryBtn">නැවත Play කරන්න</button>
         <a class="btn secondary" href="./index.html">Portal Dashboard වෙත</a>
       </div>
     </div>
   </div>
 
   <script>
-    const ACTIVITY_KEY = 'L2_Inbox_Quest';
-    const sess = JSON.parse(sessionStorage.getItem('g8_active_session') || 'null');
-    document.getElementById('studentInfo').textContent = sess
-      ? `Student: ${sess.studentName} (${sess.studentId})`
-      : 'Demo mode (Login session නැත — Scores sheet එකට save නොවේ)';
+    (function () {
+      const ACTIVITY_KEY = 'L2_Inbox_Quest';
+      let sess = null;
+      try { sess = JSON.parse(sessionStorage.getItem('g8_active_session') || 'null'); } catch (e) {}
 
-    const QUESTIONS = [
-      { meta: 'From: ஆசிரியர் • Subject: வகுப்பு', tamil: 'நாளை காலை 8 மணிக்கு வகுப்பு தொடங்கும்.', hint: 'මෙම පණිවිඩයේ තේරුම කුමක්ද?', opts: ['හෙට උදේ 8ට පන්තිය ආරම්භ වේ', 'අද පන්තිය නැත', 'හෙට නිවාඩුයි', 'පන්තිය අවසන් වුණා'], ans: 0 },
-      { meta: 'From: நண்பன் • Subject: அழைப்பு', tamil: 'இன்று மாலை விளையாட வருவாயா?', hint: 'නිවැරදි ප්‍රතිචාරය කුමක්ද?', opts: ['நன்றி, நான் வரவில்லை', 'ஆம், நிச்சயமாக வருகிறேன்', 'இன்று திங்கள்', 'புத்தகம் எங்கே'], ans: 1 },
-      { meta: 'From: அலுவலகம் • Subject: அறிவிப்பு', tamil: 'கடிதம் (Letter) යන්නට සමාන පදය:', hint: 'ලිපිය / පණිවිඩය', opts: ['படம்', 'பாடல்', 'மடல்', 'பயணம்'], ans: 2 },
-      { meta: 'From: முதல்வர் • Subject: விடுமுறை', tamil: 'நாளை பாடசாலைக்கு விடுமுறை.', hint: 'මෙම දැන්වීමෙන් කියන්නේ කුමක්ද?', opts: ['හෙට පාසලට නිවාඩුයි', 'හෙට විභාගයක්', 'අද රැස්වීමක්', 'පොත් බෙදා දීමක්'], ans: 0 },
-      { meta: 'From: அம்மா • Subject: நினைவூட்டல்', tamil: 'திரும்பி வரும்போது பால் வாங்கு.', hint: 'අම්මා ඉල්ලන්නේ මොකක්ද?', opts: ['පොතක් ගන්න', 'ආපසු එනකොට කිරි ගන්න', 'බස් එකේ යන්න', 'කඩේ වහන්න'], ans: 1 },
-      { meta: 'From: நூலகம் • Subject: புத்தகம்', tamil: 'புத்தகத்தை இரண்டு நாட்களில் திருப்பித் தரவும்.', hint: 'පුස්තකාල පණිවිඩයේ අදහස:', opts: ['පොත පරිත්‍යාග කරන්න', 'පොත මිලදී ගන්න', 'දින දෙකකින් පොත ආපසු දෙන්න', 'පොත අලුත් කරන්න'], ans: 2 },
-      { meta: 'From: குழு • Subject: நன்றி', tamil: 'உங்கள் உதவிக்கு மிக்க நன்றி.', hint: 'මෙහි අදහස:', opts: ['ඔබේ උපකාරයට බොහෝම ස්තූතියි', 'කණගාටුයි', 'සමාවෙන්න', 'ආයුබෝවන්'], ans: 0 },
-      { meta: 'From: போட்டி • Subject: நேரம்', tamil: 'பதிவு செய்ய கடைசி நாள் வெள்ளி.', hint: 'ලියාපදිංචි වීමේ අවසන් දිනය:', opts: ['බ්‍රහස්පතින්දා', 'සිකුරාදා', 'සෙනසුරාදා', 'ඉරිදා'], ans: 1 },
-      { meta: 'From: பயணம் • Subject: இடம்', tamil: 'பேருந்து நிலையத்தில் காத்திருக்கவும்.', hint: 'කොහේද රැඳී සිටිය යුත්තේ?', opts: ['පාසලේ', 'නිවසේ', 'බස් නැවතුම්පොළේ', 'කඩේ'], ans: 2 },
-      { meta: 'From: மின்னஞ்சல் • Subject: பதில்', tamil: 'பதில் (Reply) යන්නෙහි තේරුම:', opts: ['පිළිතුර', 'ප්‍රශ්නය', 'මාතෘකාව', 'අත්සන'], ans: 0 }
-    ];
+      document.getElementById('studentInfo').textContent = sess
+        ? 'Student: ' + sess.studentName + ' (' + sess.studentId + ')'
+        : 'Demo mode (Login session නැත — Scores sheet එකට save නොවේ)';
 
-    let idx = 0, correct = 0, timeLeft = 80, timerId = null, locked = false, finished = false;
+      const QUESTIONS = [
+        { meta: 'From: ஆசிரியர் • Subject: வகுப்பு', tamil: 'நாளை காலை 8 மணிக்கு வகுப்பு தொடங்கும்.', hint: 'හෙට උදේ 8ට පන්තිය ආරම්භ වේ.', opts: ['சரி, நான் சரியான நேரத்தில் வருவேன்', 'நேற்று வகுப்பு முடிந்தது', 'இன்று விடுமுறை', 'புத்தகம் எங்கே'], ans: 0 },
+        { meta: 'From: நண்பன் • Subject: அழைப்பு', tamil: 'இன்று மாலை விளையாட வருவாயா?', hint: 'අද සවස සෙල්ලම් කරන්න එනවාද?', opts: ['நன்றி, நான் வரவில்லை', 'ஆம், நிச்சயமாக வருகிறேன்', 'இன்று திங்கள்', 'பந்து இல்லை'], ans: 1 },
+        { meta: 'From: அலுவலகம் • Subject: அறிவிப்பு', tamil: 'கடிதம் அனுப்புவதற்கு முன் முகவரி எழுதுக.', hint: 'ලිපියක් යැවීමට පෙර ලියන්නේ කුමක්ද?', opts: ['படம்', 'பாடல்', 'முகவரி', 'கதை'], ans: 2 },
+        { meta: 'From: முதல்வர் • Subject: விடுமுறை', tamil: 'நாளை பாடசாலைக்கு விடுமுறை.', hint: 'හෙට පාසලට නිවාඩුයි.', opts: ['நன்றி, நாளை ஓய்வு நாள்', 'நாளை தேர்வு நடக்கும்', 'இப்போது மணி எட்டு', 'பந்து கொண்டு வா'], ans: 0 },
+        { meta: 'From: அம்மா • Subject: நினைவூட்டல்', tamil: 'திரும்பி வரும்போது பால் வாங்கு.', hint: 'ආපසු එනකොට කිරි ගන්න.', opts: ['புத்தகம் வாங்குவேன்', 'பால் வாங்கி வருகிறேன்', 'பள்ளிக்குச் செல்கிறேன்', 'தூங்குகிறேன்'], ans: 1 },
+        { meta: 'From: நூலகம் • Subject: புத்தகம்', tamil: 'புத்தகத்தை இரண்டு நாட்களில் திருப்பித் தரவும்.', hint: 'දින දෙකකින් පොත ආපසු දෙන්න.', opts: ['புதிய புத்தகம் வாங்குவேன்', 'பெயர் மாற்றுவேன்', 'நேரத்தோடு திருப்பித் தருகிறேன்', 'படிக்க மாட்டேன்'], ans: 2 },
+        { meta: 'From: குழு • Subject: நன்றி', tamil: 'உங்கள் உதவிக்கு மிக்க நன்றி.', hint: 'ඔබේ උපකාරයට බොහෝම ස්තූතියි.', opts: ['மகிழ்ச்சி, மேலும் உதவுவேன்', 'எனக்குத் தெரியாது', 'மன்னிக்கவும்', 'போகலாம்'], ans: 0 },
+        { meta: 'From: போட்டி • Subject: நேரம்', tamil: 'பதிவு செய்ய கடைசி நாள் வெள்ளி.', hint: 'ලියාපදිංචි වීමේ අවසන් දිනය සිකුරාදා.', opts: ['திங்கள் அன்று முடிந்தது', 'வெள்ளிக்கு முன் பதிவு செய்வேன்', 'ஞாயிறு வகுப்பு', 'இன்று காலை'], ans: 1 },
+        { meta: 'From: பயணம் • Subject: இடம்', tamil: 'பேருந்து நிலையத்தில் காத்திருக்கவும்.', hint: 'බස් නැවතුම්පොළේ රැඳී සිටින්න.', opts: ['வீட்டில் இருப்பேன்', 'பள்ளியில் பாடுவேன்', 'பேருந்து நிலையத்தில் நிற்பேன்', 'கடைக்குச் செல்வேன்'], ans: 2 },
+        { meta: 'From: மின்னஞ்சல் • Subject: பதில்', tamil: 'உங்கள் கேள்விக்குப் பதில் அனுப்பப்பட்டுள்ளது.', hint: 'ඔබේ ප්‍රශ්නයට පිළිතුර එවා ඇත.', opts: ['மிக்க நன்றி, பார்த்துக் கொள்கிறேன்', 'கேள்வி இல்லை', 'நாளை தொடங்கலாம்', 'பெயர் தவறு'], ans: 0 }
+      ];
 
-    function startTimer() {
-      clearInterval(timerId);
-      timeLeft = 80;
-      document.getElementById('timer').textContent = timeLeft + 's';
-      timerId = setInterval(() => {
-        timeLeft--;
-        document.getElementById('timer').textContent = Math.max(0, timeLeft) + 's';
-        if (timeLeft <= 0) finishGame();
-      }, 1000);
-    }
+      let idx = 0, correct = 0, timeLeft = 80, timerId = null, locked = false, finished = false;
 
-    function beginGame() {
-      idx = 0; correct = 0; locked = false; finished = false;
-      document.getElementById('scoreText').textContent = '0';
-      document.getElementById('status').textContent = '';
-      document.getElementById('startBox').style.display = 'none';
-      document.getElementById('resultBox').style.display = 'none';
-      document.getElementById('gameBox').style.display = 'block';
-      renderQ();
-      startTimer();
-    }
-
-    function renderQ() {
-      locked = false;
-      const q = QUESTIONS[idx];
-      document.getElementById('qNum').textContent = `${idx + 1} / ${QUESTIONS.length}`;
-      document.getElementById('msgMeta').textContent = q.meta;
-      document.getElementById('wordTamil').textContent = q.tamil;
-      document.getElementById('promptSinhala').textContent = q.hint;
-
-      const optsEl = document.getElementById('opts');
-      optsEl.innerHTML = '';
-      q.opts.forEach((txt, i) => {
-        const b = document.createElement('button');
-        b.type = 'button';
-        b.className = 'opt';
-        b.textContent = txt;
-        b.onclick = () => pick(i, b);
-        optsEl.appendChild(b);
-      });
-    }
-
-    function pick(i, btn) {
-      if (locked || finished) return;
-      locked = true;
-      const ans = QUESTIONS[idx].ans;
-      const all = [...document.querySelectorAll('button.opt')];
-      all[ans].classList.add('ok');
-      if (i === ans) {
-        correct++;
-      } else {
-        btn.classList.add('bad');
+      function startTimer() {
+        clearInterval(timerId);
+        timeLeft = 80;
+        document.getElementById('timer').textContent = timeLeft + 's';
+        timerId = setInterval(function () {
+          timeLeft--;
+          document.getElementById('timer').textContent = Math.max(0, timeLeft) + 's';
+          if (timeLeft <= 0) finishGame();
+        }, 1000);
       }
-      document.getElementById('scoreText').textContent = Math.round((correct / QUESTIONS.length) * 100);
 
-      setTimeout(() => {
-        if (finished) return;
-        idx++;
-        if (idx < QUESTIONS.length) renderQ();
-        else finishGame();
-      }, 650);
-    }
-
-    async function finishGame() {
-      if (finished) return;
-      finished = true;
-      clearInterval(timerId);
-
-      const scoreToSave = Math.round((correct / QUESTIONS.length) * 100);
-      document.getElementById('scoreText').textContent = scoreToSave;
-      document.getElementById('gameBox').style.display = 'none';
-      document.getElementById('resultBox').style.display = 'block';
-      document.getElementById('finalSummary').textContent =
-        `නිවැරදි පිළිතුරු: ${correct} / ${QUESTIONS.length} • Final Score: ${scoreToSave} / 100`;
-
-      await saveScoreToSheet(scoreToSave);
-    }
-
-    async function saveScoreToSheet(score) {
-      const status = document.getElementById('status');
-      if (!sess || !sess.apiUrl) {
-        status.textContent = 'Session නොමැති නිසා sheet එකට save නොවුණි.';
-        return;
+      function beginGame() {
+        idx = 0; correct = 0; locked = false; finished = false;
+        document.getElementById('scoreText').textContent = '0';
+        document.getElementById('status').textContent = '';
+        document.getElementById('startBox').style.display = 'none';
+        document.getElementById('resultBox').style.display = 'none';
+        document.getElementById('gameBox').style.display = 'block';
+        renderQ();
+        startTimer();
       }
-      if (score === 0) {
-        status.textContent = 'Score එක 0 බැවින් පරණ marks overwrite නොකරන ලදී. නැවත play කරන්න.';
-        return;
-      }
-      status.textContent = 'Scores sheet එකට save වෙමින්...';
-      try {
-        const params = new URLSearchParams(window.location.search);
-        const key = params.get('key') || sess.activityKey || ACTIVITY_KEY;
-        const res = await fetch(sess.apiUrl, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({
-            action: 'saveScore',
-            studentId: sess.studentId,
-            studentName: sess.studentName,
-            password: sess.password,
-            activityKey: key,
-            score
-          })
+
+      function renderQ() {
+        locked = false;
+        const q = QUESTIONS[idx];
+        document.getElementById('qNum').textContent = (idx + 1) + ' / ' + QUESTIONS.length;
+        document.getElementById('msgMeta').textContent = q.meta;
+        document.getElementById('wordTamil').textContent = q.tamil;
+        document.getElementById('promptSinhala').textContent = q.hint;
+
+        const optsEl = document.getElementById('opts');
+        optsEl.innerHTML = '';
+        q.opts.forEach(function (txt, i) {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'opt';
+          b.textContent = txt;
+          b.addEventListener('click', function () { pick(i, b); });
+          optsEl.appendChild(b);
         });
-        const data = await res.json();
-        status.textContent = data.ok
-          ? `Saved! Total XP: ${data.totalXP} • Rank: ${data.rankTier}`
-          : `Error: ${data.error || 'Save failed'}`;
-      } catch (e) {
-        status.textContent = 'Network error: ' + e.message;
       }
-    }
+
+      function pick(i, btn) {
+        if (locked || finished) return;
+        locked = true;
+        const ans = QUESTIONS[idx].ans;
+        const all = Array.prototype.slice.call(document.querySelectorAll('button.opt'));
+        all[ans].classList.add('ok');
+        if (i === ans) correct++;
+        else btn.classList.add('bad');
+        document.getElementById('scoreText').textContent = Math.round((correct / QUESTIONS.length) * 100);
+
+        setTimeout(function () {
+          if (finished) return;
+          idx++;
+          if (idx < QUESTIONS.length) renderQ();
+          else finishGame();
+        }, 650);
+      }
+
+      async function finishGame() {
+        if (finished) return;
+        finished = true;
+        clearInterval(timerId);
+        const scoreToSave = Math.round((correct / QUESTIONS.length) * 100);
+        document.getElementById('scoreText').textContent = scoreToSave;
+        document.getElementById('gameBox').style.display = 'none';
+        document.getElementById('resultBox').style.display = 'block';
+        document.getElementById('finalSummary').textContent =
+          'නිවැරදි පිළිතුරු: ' + correct + ' / ' + QUESTIONS.length + ' • Final Score: ' + scoreToSave + ' / 100';
+        await saveScoreToSheet(scoreToSave);
+      }
+
+      async function saveScoreToSheet(score) {
+        const status = document.getElementById('status');
+        if (!sess || !sess.apiUrl) {
+          status.textContent = 'Session නොමැති නිසා sheet එකට save නොවුණි.';
+          return;
+        }
+        if (score === 0) {
+          status.textContent = 'Score එක 0 බැවින් පරණ marks overwrite නොකරන ලදී. නැවත play කරන්න.';
+          return;
+        }
+        status.textContent = 'Scores sheet එකට save වෙමින්...';
+        try {
+          const params = new URLSearchParams(window.location.search);
+          const key = params.get('key') || sess.activityKey || ACTIVITY_KEY;
+          const res = await fetch(sess.apiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+              action: 'saveScore',
+              studentId: sess.studentId,
+              studentName: sess.studentName,
+              password: sess.password,
+              activityKey: key,
+              score: score
+            })
+          });
+          const data = await res.json();
+          status.textContent = data.ok
+            ? 'Saved! Total XP: ' + data.totalXP + ' • Rank: ' + data.rankTier
+            : 'Error: ' + (data.error || 'Save failed');
+        } catch (e) {
+          status.textContent = 'Network error: ' + e.message;
+        }
+      }
+
+      document.getElementById('startBtn').addEventListener('click', beginGame);
+      document.getElementById('retryBtn').addEventListener('click', beginGame);
+    })();
   </script>
 </body>
 </html>
