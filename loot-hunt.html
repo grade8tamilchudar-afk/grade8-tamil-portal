@@ -33,17 +33,13 @@
     .card {
       background: #0f172a; border: 1px solid #1e293b; border-radius: 14px; padding: 20px;
     }
-    .loot-row {
-      display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px;
-    }
+    .loot-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
     .loot-chip {
       background: #1e293b; border: 1px solid #334155; color: #94a3b8;
       padding: 5px 10px; border-radius: 999px; font-size: 12px; font-weight: 600;
     }
-    .loot-chip.found {
-      background: #065f46; border-color: #10b981; color: #ecfdf5;
-    }
-    .tamil { font-size: 28px; font-weight: 700; color: #fbbf24; margin: 8px 0; line-height: 1.35; }
+    .loot-chip.found { background: #065f46; border-color: #10b981; color: #ecfdf5; }
+    .tamil { font-size: 26px; font-weight: 700; color: #fbbf24; margin: 8px 0; line-height: 1.35; }
     .hint { color: #94a3b8; font-size: 14px; margin-bottom: 16px; }
     .opts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     button.opt {
@@ -84,7 +80,7 @@
     <div class="card" id="startBox">
       <h3 style="margin-top:0;">Treasure Vocabulary Hunt — සූදානම්ද?</h3>
       <p style="color:#94a3b8;margin-top:0;">
-        Grade 8 Tamil වචන, සමාන පද සහ අර්ථ සොයාගැනීමේ ප්‍රශ්න 10ක් සඳහා තත්පර 75ක් ලැබේ. නිවැරදි පිළිතුරු වලින් Loot Gems 10ම එකතු කරන්න.
+        Grade 8 Tamil syllabus වලට අදාළ වචන, සමාන පද සහ විරුද්ධ පද සොයාගැනීමේ ප්‍රශ්න 10ක් සඳහා තත්පර 75ක් ලැබේ.
       </p>
       <div class="actions">
         <button class="btn" type="button" id="startBtn">Start Game</button>
@@ -94,9 +90,9 @@
 
     <div class="card" id="gameBox" style="display:none;">
       <div class="loot-row" id="lootRow"></div>
-      <div style="color:#94a3b8;font-size:13px;">සැඟවුණු දෙමළ වචනය / තේරුම සොයන්න:</div>
-      <div class="tamil" id="wordTamil">புதையல்</div>
-      <div class="hint" id="promptSinhala">මෙම දෙමළ පදයේ සිංහල තේරුම කුමක්ද?</div>
+      <div style="color:#94a3b8;font-size:13px;">சரியான தமிழ்ச் சொல்லைத் தேர்ந்தெடுக்கவும்:</div>
+      <div class="tamil" id="wordTamil">நூலகம்</div>
+      <div class="hint" id="promptSinhala">පොත් තබා ඇති ස්ථානය (පුස්තකාලය)</div>
       <div class="opts" id="opts"></div>
     </div>
 
@@ -115,25 +111,23 @@
     (function () {
       const ACTIVITY_KEY = 'L2_Loot_Hunt';
       let sess = null;
-      try {
-        sess = JSON.parse(sessionStorage.getItem('g8_active_session') || 'null');
-      } catch (e) {}
+      try { sess = JSON.parse(sessionStorage.getItem('g8_active_session') || 'null'); } catch (e) {}
 
       document.getElementById('studentInfo').textContent = sess
         ? 'Student: ' + sess.studentName + ' (' + sess.studentId + ')'
         : 'Demo mode (Login session නැත — Scores sheet එකට save නොවේ)';
 
       const QUESTIONS = [
-        { tamil: 'புதையல்', hint: 'මෙම දෙමළ පදයේ සිංහල තේරුම කුමක්ද?', opts: ['නිධානය', 'වලාකුළ', 'ගඟ', 'පාලම'], ans: 0 },
-        { tamil: 'தேடல் (Search)', hint: 'සොයා බැලීමට ගැළපෙන පදය:', opts: ['பரிசு', 'தேடல்', 'பாடல்', 'கனவு'], ans: 1 },
-        { tamil: 'திறவுகோல்', hint: 'ආරක්ෂිත පෙට්ටියක් විවෘත කරන දෙය:', opts: ['சுவர்', 'கதவு', 'திறவுகோல்', 'ஜன்னல்'], ans: 2 },
-        { tamil: 'விலைமதிப்புள்ள', hint: 'ඉතා වටිනා යන්නෙහි තේරුම:', opts: ['ඉතා වටිනා', 'කුඩා', 'අලුත්', 'දුර'], ans: 0 },
-        { tamil: 'வரைபடம்', hint: 'ගමන් මඟ සොයා ගැනීමට උපකාරී වන දෙය:', opts: ['நாட்குறிப்பு', 'வரைபடம்', 'கடிதம்', 'படம்'], ans: 1 },
-        { tamil: 'வெகுமதி', hint: 'ත්‍යාගය / ත්‍යාග මුදල:', opts: ['தண்டனை', 'கேள்வி', 'வெகுமதி', 'பயணம்'], ans: 2 },
-        { tamil: 'குறிப்பு (Clue)', hint: 'ඉඟියක් සඳහා දෙමළ පදය:', opts: ['குறிப்பு', 'கதை', 'விடை', 'பெயர்'], ans: 0 },
-        { tamil: 'சேகரிப்பு', hint: 'එකතු කිරීම / සංග්‍රහය:', opts: ['பிரிவு', 'சேகரிப்பு', 'முடிவு', 'தொடக்கம்'], ans: 1 },
-        { tamil: 'ரகசியம்', hint: 'රහස යන්නෙහි තේරුම:', opts: ['சத்தம்', 'ஒளி', 'ரகசியம்', 'காற்று'], ans: 2 },
-        { tamil: 'முயற்சி', hint: 'උත්සාහය / වෑයම:', opts: ['முயற்சி', 'ஓய்வு', 'தூக்கம்', 'மறதி'], ans: 0 }
+        { tamil: 'நூல்கள் வைக்கும் இடம் எது?', hint: 'පොත් තැන්පත් කර ඇති ස්ථානය', opts: ['நூலகம்', 'சந்தை', 'வயல்', 'கடல்'], ans: 0 },
+        { tamil: 'தேடுதல் என்பதற்கு ஒத்த சொல்:', hint: 'සෙවීම යන්නට සමාන දෙමළ පදය', opts: ['பரிசு', 'ஆய்வு', 'பாடல்', 'கனவு'], ans: 1 },
+        { tamil: 'பள்ளிக்குச் செல்லத் தேவையான பொருள்:', hint: 'පාසල් වැඩ සඳහා අවශ්‍ය දෙය', opts: ['சுவர்', 'கதவு', 'புத்தகம்', 'கல்'], ans: 2 },
+        { tamil: 'பெரிய என்பதன் எதிர்ச்சொல்:', hint: 'ලොකු යන්නෙහි විරුද්ධ පදය', opts: ['சிறிய', 'உயரமான', 'அழகான', 'புதிய'], ans: 0 },
+        { tamil: 'வழி காட்டும் படம் எது?', hint: 'මඟ පෙන්වන සිතියම', opts: ['நாட்குறிப்பு', 'வரைபடம்', 'கடிதம்', 'படம்'], ans: 1 },
+        { tamil: 'போட்டியில் வென்றவருக்குக் கிடைப்பது:', hint: 'තරඟයෙන් දිනූ අයට ලැබෙන දෙය', opts: ['தண்டனை', 'கேள்வி', 'பரிசு', 'மழை'], ans: 2 },
+        { tamil: 'காலையில் உதிப்பது எது?', hint: 'උදෑසන පායන දෙය', opts: ['கதிரவன்', 'நிலா', 'நட்சத்திரம்', 'மேகம்'], ans: 0 },
+        { tamil: 'பல பொருள்களை ஒன்றாகக் கூட்டுவது:', hint: 'බොහෝ දේ එකතු කිරීම', opts: ['பிரிவு', 'சேகரிப்பு', 'முடிவு', 'தொடக்கம்'], ans: 1 },
+        { tamil: 'இனிய என்பதன் எதிர்ச்சொல்:', hint: 'මිහිරි / ප්‍රිය යන්නෙහි විරුද්ධ පදය', opts: ['சத்தம்', 'ஒளி', 'கசப்பான', 'காற்று'], ans: 2 },
+        { tamil: 'நாம் விடாமல் செய்வது எது?', hint: 'අත් නොහැර කරන උත්සාහය', opts: ['முயற்சி', 'ஓய்வு', 'தூக்கம்', 'மறதி'], ans: 0 }
       ];
 
       let idx = 0, correct = 0, timeLeft = 75, timerId = null, locked = false, finished = false;
@@ -216,14 +210,12 @@
         if (finished) return;
         finished = true;
         clearInterval(timerId);
-
         const scoreToSave = Math.round((correct / QUESTIONS.length) * 100);
         document.getElementById('scoreText').textContent = scoreToSave;
         document.getElementById('gameBox').style.display = 'none';
         document.getElementById('resultBox').style.display = 'block';
         document.getElementById('finalSummary').textContent =
           'Gems collected: ' + correct + ' / ' + QUESTIONS.length + ' • Final Score: ' + scoreToSave + ' / 100';
-
         await saveScoreToSheet(scoreToSave);
       }
 
