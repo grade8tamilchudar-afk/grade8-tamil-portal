@@ -48,6 +48,7 @@
     .btn {
       background: #f59e0b; color: #0f172a; border: none; padding: 11px 16px;
       border-radius: 10px; font-weight: 700; cursor: pointer; text-decoration: none;
+      display: inline-flex; align-items: center;
     }
     .btn.secondary { background: #1e293b; color: #e2e8f0; border: 1px solid #334155; }
     #status { margin-top: 14px; font-size: 14px; color: #38bdf8; }
@@ -65,12 +66,23 @@
     </div>
 
     <div class="stats">
-      <div class="stat"><small>Question</small><strong id="qNum">1 / 10</strong></div>
+      <div class="stat"><small>Question</small><strong id="qNum">0 / 10</strong></div>
       <div class="stat"><small>Time Left</small><strong id="timer">60s</strong></div>
       <div class="stat"><small>Score</small><strong id="scoreText">0</strong></div>
     </div>
 
-    <div class="card" id="gameBox">
+    <div class="card" id="startBox">
+      <h3 style="margin-top:0;">සූදානම්ද?</h3>
+      <p style="color:#94a3b8;margin-top:0;">
+        Grade 8 Tamil vocabulary ප්‍රශ්න 10ක් සඳහා තත්පර 60ක් ලැබේ. <strong>Start Game</strong> එබූ විට timer එක ආරම්භ වේ.
+      </p>
+      <div class="actions">
+        <button class="btn" type="button" onclick="beginGame()">Start Game</button>
+        <a class="btn secondary" href="./index.html">Portal Dashboard වෙත</a>
+      </div>
+    </div>
+
+    <div class="card" id="gameBox" style="display:none;">
       <div style="color:#94a3b8;font-size:13px;">මෙම දෙමළ වචනයේ තේරුම කුමක්ද?</div>
       <div class="tamil" id="wordTamil">விருந்து</div>
       <div class="hint" id="promptSinhala">උත්සවයකට සූදානම් වීමේදී හමුවන වචනයක්</div>
@@ -82,7 +94,7 @@
       <p id="finalSummary"></p>
       <p id="status"></p>
       <div class="actions">
-        <button class="btn" onclick="restartGame()">නැවත Play කරන්න</button>
+        <button class="btn" type="button" onclick="beginGame()">නැවත Play කරන්න</button>
         <a class="btn secondary" href="./index.html">Portal Dashboard වෙත</a>
       </div>
     </div>
@@ -100,7 +112,7 @@
       { tamil: 'அழைப்பிதழ்', hint: 'ආරාධනා පත්‍රය', opts: ['කඩය', 'ආරාධනා පත්‍රය', 'ගමන', 'කාලය'], ans: 1 },
       { tamil: 'பரிசு', hint: 'ත්‍යාගය', opts: ['පුටුව', 'ගඟ', 'ත්‍යාගය', 'නම'], ans: 2 },
       { tamil: 'மலர்', hint: 'මල', opts: ['මල', 'ගස', 'ගල', 'පාර'], ans: 0 },
-      { tamil: 'இனிப்பு', hint: 'පැණිරස / රසකැවිලி', opts: ['කටුක', 'පැණිරස', 'ඇඹුල්', 'ලුණු'], ans: 1 },
+      { tamil: 'இனிப்பு', hint: 'පැණිරස / රසකැවිලි', opts: ['කටුක', 'පැණිරස', 'ඇඹුල්', 'ලුණු'], ans: 1 },
       { tamil: 'நண்பர்கள்', hint: 'මිතුරන්', opts: ['ගුරුවරු', 'මව්පියන්', 'මිතුරන්', 'සිසුන්'], ans: 2 },
       { tamil: 'பாடல்', hint: 'ගීතය', opts: ['ගීතය', 'චිත්‍රය', 'කතාව', 'නැටුම'], ans: 0 },
       { tamil: 'நன்றி', hint: 'ස්තූතියි', opts: ['ආයුබෝවන්', 'ස්තූතියි', 'සමාවෙන්න', 'සුභ රාත්‍රියක්'], ans: 1 },
@@ -108,7 +120,7 @@
       { tamil: 'மகிழ்ச்சி', hint: 'සතුට', opts: ['සතුට', 'දුක', 'කෝපය', 'බිය'], ans: 0 }
     ];
 
-    let idx = 0, correct = 0, timeLeft = 60, timerId = null, locked = false;
+    let idx = 0, correct = 0, timeLeft = 60, timerId = null, locked = false, finished = false;
 
     function startTimer() {
       clearInterval(timerId);
@@ -116,9 +128,23 @@
       document.getElementById('timer').textContent = timeLeft + 's';
       timerId = setInterval(() => {
         timeLeft--;
-        document.getElementById('timer').textContent = timeLeft + 's';
+        document.getElementById('timer').textContent = Math.max(0, timeLeft) + 's';
         if (timeLeft <= 0) finishGame();
       }, 1000);
+    }
+
+    function beginGame() {
+      idx = 0;
+      correct = 0;
+      locked = false;
+      finished = false;
+      document.getElementById('scoreText').textContent = '0';
+      document.getElementById('status').textContent = '';
+      document.getElementById('startBox').style.display = 'none';
+      document.getElementById('resultBox').style.display = 'none';
+      document.getElementById('gameBox').style.display = 'block';
+      renderQ();
+      startTimer();
     }
 
     function renderQ() {
@@ -132,6 +158,7 @@
       optsEl.innerHTML = '';
       q.opts.forEach((txt, i) => {
         const b = document.createElement('button');
+        b.type = 'button';
         b.className = 'opt';
         b.textContent = txt;
         b.onclick = () => pick(i, b);
@@ -140,7 +167,7 @@
     }
 
     function pick(i, btn) {
-      if (locked) return;
+      if (locked || finished) return;
       locked = true;
       const ans = QUESTIONS[idx].ans;
       const all = [...document.querySelectorAll('button.opt')];
@@ -154,6 +181,7 @@
       document.getElementById('scoreText').textContent = previewScore;
 
       setTimeout(() => {
+        if (finished) return;
         idx++;
         if (idx < QUESTIONS.length) renderQ();
         else finishGame();
@@ -161,11 +189,12 @@
     }
 
     async function finishGame() {
+      if (finished) return;
+      finished = true;
       clearInterval(timerId);
-      const bonus = timeLeft > 0 ? Math.min(10, Math.round(timeLeft / 12)) : 0;
-      const finalScore = Math.min(100, Math.round((correct / QUESTIONS.length) * 100) + (correct === QUESTIONS.length ? 0 : Math.min(5, bonus)));
-      const scoreToSave = correct === QUESTIONS.length ? 100 : Math.round((correct / QUESTIONS.length) * 100);
 
+      const scoreToSave = Math.round((correct / QUESTIONS.length) * 100);
+      document.getElementById('scoreText').textContent = scoreToSave;
       document.getElementById('gameBox').style.display = 'none';
       document.getElementById('resultBox').style.display = 'block';
       document.getElementById('finalSummary').textContent =
@@ -178,6 +207,10 @@
       const status = document.getElementById('status');
       if (!sess || !sess.apiUrl) {
         status.textContent = 'Session නොමැති නිසා sheet එකට save නොවුණි.';
+        return;
+      }
+      if (score === 0) {
+        status.textContent = 'Score එක 0 බැවින් පරණ marks overwrite නොකරන ලදී. නැවත play කරන්න.';
         return;
       }
       status.textContent = 'Scores sheet එකට save වෙමින්...';
@@ -204,18 +237,6 @@
         status.textContent = 'Network error: ' + e.message;
       }
     }
-
-    function restartGame() {
-      idx = 0; correct = 0;
-      document.getElementById('scoreText').textContent = '0';
-      document.getElementById('resultBox').style.display = 'none';
-      document.getElementById('gameBox').style.display = 'block';
-      renderQ();
-      startTimer();
-    }
-
-    renderQ();
-    startTimer();
   </script>
 </body>
 </html>
