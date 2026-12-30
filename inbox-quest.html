@@ -3,49 +3,243 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Inbox Quest</title>
+  <title>Inbox Quest — Grade 8 Tamil</title>
   <style>
-    body { font-family: system-ui, sans-serif; background:#0b1120; color:#e2e8f0; padding:24px; }
-    .box { max-width:640px; margin:0 auto; background:#111827; border:1px solid #1f2937; border-radius:12px; padding:20px; }
-    button { background:#f59e0b; color:#0f172a; border:none; padding:10px 16px; border-radius:8px; font-weight:700; cursor:pointer; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; font-family: system-ui, -apple-system, sans-serif;
+      background: #0b1120; color: #e2e8f0; padding: 20px;
+    }
+    .wrap {
+      max-width: 760px; margin: 0 auto;
+      background: #111827; border: 1px solid #1f2937; border-radius: 16px; padding: 24px;
+    }
+    .top {
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 12px; margin-bottom: 18px;
+    }
+    .badge {
+      background: #1e293b; color: #38bdf8; border: 1px solid #334155;
+      padding: 6px 12px; border-radius: 999px; font-size: 13px; font-weight: 600;
+    }
+    .stats {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 18px;
+    }
+    .stat {
+      background: #0f172a; border: 1px solid #1e293b; border-radius: 12px; padding: 12px;
+    }
+    .stat small { color: #94a3b8; display: block; font-size: 12px; }
+    .stat strong { font-size: 20px; color: #f8fafc; }
+    .card {
+      background: #0f172a; border: 1px solid #1e293b; border-radius: 14px; padding: 20px;
+    }
+    .msg-box {
+      background: #111827; border-left: 4px solid #38bdf8;
+      border-radius: 10px; padding: 14px 16px; margin: 10px 0 14px;
+    }
+    .msg-meta { font-size: 12px; color: #94a3b8; margin-bottom: 6px; }
+    .tamil { font-size: 22px; font-weight: 700; color: #fbbf24; line-height: 1.45; }
+    .hint { color: #94a3b8; font-size: 14px; margin-bottom: 16px; }
+    .opts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    button.opt {
+      background: #1e293b; color: #f8fafc; border: 1px solid #334155;
+      padding: 14px; border-radius: 10px; font-size: 15px; font-weight: 600;
+      cursor: pointer; text-align: left; transition: .15s;
+    }
+    button.opt:hover { border-color: #f59e0b; }
+    button.opt.ok { background: #065f46; border-color: #10b981; }
+    button.opt.bad { background: #7f1d1d; border-color: #ef4444; }
+    .actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 18px; }
+    .btn {
+      background: #f59e0b; color: #0f172a; border: none; padding: 11px 16px;
+      border-radius: 10px; font-weight: 700; cursor: pointer; text-decoration: none;
+      display: inline-flex; align-items: center;
+    }
+    .btn.secondary { background: #1e293b; color: #e2e8f0; border: 1px solid #334155; }
+    #status { margin-top: 14px; font-size: 14px; color: #38bdf8; }
+    @media (max-width: 600px) { .opts { grid-template-columns: 1fr; } .stats { grid-template-columns: 1fr; } }
   </style>
 </head>
 <body>
-  <div class="box">
-    <h2>Inbox Quest (L2_Inbox_Quest)</h2>
-    <p id="studentInfo">Session load වෙමින්...</p>
-    <button onclick="finishDemo()">Test Score Save (90)</button>
-    <p id="status"></p>
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <h2 style="margin:0;">Inbox Quest</h2>
+        <div id="studentInfo" style="color:#94a3b8;font-size:13px;margin-top:4px;">Session load වෙමින්...</div>
+      </div>
+      <span class="badge">Level 2 • L2_Inbox_Quest</span>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><small>Question</small><strong id="qNum">0 / 10</strong></div>
+      <div class="stat"><small>Time Left</small><strong id="timer">80s</strong></div>
+      <div class="stat"><small>Score</small><strong id="scoreText">0</strong></div>
+    </div>
+
+    <div class="card" id="startBox">
+      <h3 style="margin-top:0;">Message Inbox Challenge — සූදානම්ද?</h3>
+      <p style="color:#94a3b8;margin-top:0;">
+        දෙමළ පණිවිඩ / emails වල අදහස සහ නිවැරදි ප්‍රතිචාරය තෝරාගැනීමේ ප්‍රශ්න 10ක් සඳහා තත්පර 80ක් ලැබේ.
+      </p>
+      <div class="actions">
+        <button class="btn" type="button" onclick="beginGame()">Start Game</button>
+        <a class="btn secondary" href="./index.html">Portal Dashboard වෙත</a>
+      </div>
+    </div>
+
+    <div class="card" id="gameBox" style="display:none;">
+      <div class="msg-box">
+        <div class="msg-meta" id="msgMeta">From: ஆசிரியர் • Subject: வகுப்பு</div>
+        <div class="tamil" id="wordTamil">நாளை காலை 8 மணிக்கு வகுப்பு தொடங்கும்.</div>
+      </div>
+      <div class="hint" id="promptSinhala">මෙම පණිවිඩයේ තේරුම කුමක්ද?</div>
+      <div class="opts" id="opts"></div>
+    </div>
+
+    <div class="card" id="resultBox" style="display:none;">
+      <h3 style="margin-top:0;">Inbox Quest සම්පූර්ණයි!</h3>
+      <p id="finalSummary"></p>
+      <p id="status"></p>
+      <div class="actions">
+        <button class="btn" type="button" onclick="beginGame()">නැවත Play කරන්න</button>
+        <a class="btn secondary" href="./index.html">Portal Dashboard වෙත</a>
+      </div>
+    </div>
   </div>
 
   <script>
     const ACTIVITY_KEY = 'L2_Inbox_Quest';
-    const params = new URLSearchParams(window.location.search);
-    const activeKey = params.get('key') || ACTIVITY_KEY;
-
     const sess = JSON.parse(sessionStorage.getItem('g8_active_session') || 'null');
     document.getElementById('studentInfo').textContent = sess
       ? `Student: ${sess.studentName} (${sess.studentId})`
-      : 'Portal එකෙන් login වී එන්න.';
+      : 'Demo mode (Login session නැත — Scores sheet එකට save නොවේ)';
 
-    async function finishDemo() {
-      if (!sess) return;
-      const status = document.getElementById('status');
-      status.textContent = 'Saving...';
-      const res = await fetch(sess.apiUrl, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({
-          action: 'saveScore',
-          studentId: sess.studentId,
-          studentName: sess.studentName,
-          password: sess.password,
-          activityKey: activeKey,
-          score: 90
-        })
+    const QUESTIONS = [
+      { meta: 'From: ஆசிரியர் • Subject: வகுப்பு', tamil: 'நாளை காலை 8 மணிக்கு வகுப்பு தொடங்கும்.', hint: 'මෙම පණිවිඩයේ තේරුම කුමක්ද?', opts: ['හෙට උදේ 8ට පන්තිය ආරම්භ වේ', 'අද පන්තිය නැත', 'හෙට නිවාඩුයි', 'පන්තිය අවසන් වුණා'], ans: 0 },
+      { meta: 'From: நண்பன் • Subject: அழைப்பு', tamil: 'இன்று மாலை விளையாட வருவாயா?', hint: 'නිවැරදි ප්‍රතිචාරය කුමක්ද?', opts: ['நன்றி, நான் வரவில்லை', 'ஆம், நிச்சயமாக வருகிறேன்', 'இன்று திங்கள்', 'புத்தகம் எங்கே'], ans: 1 },
+      { meta: 'From: அலுவலகம் • Subject: அறிவிப்பு', tamil: 'கடிதம் (Letter) යන්නට සමාන පදය:', hint: 'ලිපිය / පණිවිඩය', opts: ['படம்', 'பாடல்', 'மடல்', 'பயணம்'], ans: 2 },
+      { meta: 'From: முதல்வர் • Subject: விடுமுறை', tamil: 'நாளை பாடசாலைக்கு விடுமுறை.', hint: 'මෙම දැන්වීමෙන් කියන්නේ කුමක්ද?', opts: ['හෙට පාසලට නිවාඩුයි', 'හෙට විභාගයක්', 'අද රැස්වීමක්', 'පොත් බෙදා දීමක්'], ans: 0 },
+      { meta: 'From: அம்மா • Subject: நினைவூட்டல்', tamil: 'திரும்பி வரும்போது பால் வாங்கு.', hint: 'අම්මා ඉල්ලන්නේ මොකක්ද?', opts: ['පොතක් ගන්න', 'ආපසු එනකොට කිරි ගන්න', 'බස් එකේ යන්න', 'කඩේ වහන්න'], ans: 1 },
+      { meta: 'From: நூலகம் • Subject: புத்தகம்', tamil: 'புத்தகத்தை இரண்டு நாட்களில் திருப்பித் தரவும்.', hint: 'පුස්තකාල පණිවිඩයේ අදහස:', opts: ['පොත පරිත්‍යාග කරන්න', 'පොත මිලදී ගන්න', 'දින දෙකකින් පොත ආපසු දෙන්න', 'පොත අලුත් කරන්න'], ans: 2 },
+      { meta: 'From: குழு • Subject: நன்றி', tamil: 'உங்கள் உதவிக்கு மிக்க நன்றி.', hint: 'මෙහි අදහස:', opts: ['ඔබේ උපකාරයට බොහෝම ස්තූතියි', 'කණගාටුයි', 'සමාවෙන්න', 'ආයුබෝවන්'], ans: 0 },
+      { meta: 'From: போட்டி • Subject: நேரம்', tamil: 'பதிவு செய்ய கடைசி நாள் வெள்ளி.', hint: 'ලියාපදිංචි වීමේ අවසන් දිනය:', opts: ['බ්‍රහස්පතින්දා', 'සිකුරාදා', 'සෙනසුරාදා', 'ඉරිදා'], ans: 1 },
+      { meta: 'From: பயணம் • Subject: இடம்', tamil: 'பேருந்து நிலையத்தில் காத்திருக்கவும்.', hint: 'කොහේද රැඳී සිටිය යුත්තේ?', opts: ['පාසලේ', 'නිවසේ', 'බස් නැවතුම්පොළේ', 'කඩේ'], ans: 2 },
+      { meta: 'From: மின்னஞ்சல் • Subject: பதில்', tamil: 'பதில் (Reply) යන්නෙහි තේරුම:', opts: ['පිළිතුර', 'ප්‍රශ්නය', 'මාතෘකාව', 'අත්සන'], ans: 0 }
+    ];
+
+    let idx = 0, correct = 0, timeLeft = 80, timerId = null, locked = false, finished = false;
+
+    function startTimer() {
+      clearInterval(timerId);
+      timeLeft = 80;
+      document.getElementById('timer').textContent = timeLeft + 's';
+      timerId = setInterval(() => {
+        timeLeft--;
+        document.getElementById('timer').textContent = Math.max(0, timeLeft) + 's';
+        if (timeLeft <= 0) finishGame();
+      }, 1000);
+    }
+
+    function beginGame() {
+      idx = 0; correct = 0; locked = false; finished = false;
+      document.getElementById('scoreText').textContent = '0';
+      document.getElementById('status').textContent = '';
+      document.getElementById('startBox').style.display = 'none';
+      document.getElementById('resultBox').style.display = 'none';
+      document.getElementById('gameBox').style.display = 'block';
+      renderQ();
+      startTimer();
+    }
+
+    function renderQ() {
+      locked = false;
+      const q = QUESTIONS[idx];
+      document.getElementById('qNum').textContent = `${idx + 1} / ${QUESTIONS.length}`;
+      document.getElementById('msgMeta').textContent = q.meta;
+      document.getElementById('wordTamil').textContent = q.tamil;
+      document.getElementById('promptSinhala').textContent = q.hint;
+
+      const optsEl = document.getElementById('opts');
+      optsEl.innerHTML = '';
+      q.opts.forEach((txt, i) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'opt';
+        b.textContent = txt;
+        b.onclick = () => pick(i, b);
+        optsEl.appendChild(b);
       });
-      const data = await res.json();
-      status.textContent = data.ok ? `Saved! Total XP: ${data.totalXP}` : (data.error || 'Error');
+    }
+
+    function pick(i, btn) {
+      if (locked || finished) return;
+      locked = true;
+      const ans = QUESTIONS[idx].ans;
+      const all = [...document.querySelectorAll('button.opt')];
+      all[ans].classList.add('ok');
+      if (i === ans) {
+        correct++;
+      } else {
+        btn.classList.add('bad');
+      }
+      document.getElementById('scoreText').textContent = Math.round((correct / QUESTIONS.length) * 100);
+
+      setTimeout(() => {
+        if (finished) return;
+        idx++;
+        if (idx < QUESTIONS.length) renderQ();
+        else finishGame();
+      }, 650);
+    }
+
+    async function finishGame() {
+      if (finished) return;
+      finished = true;
+      clearInterval(timerId);
+
+      const scoreToSave = Math.round((correct / QUESTIONS.length) * 100);
+      document.getElementById('scoreText').textContent = scoreToSave;
+      document.getElementById('gameBox').style.display = 'none';
+      document.getElementById('resultBox').style.display = 'block';
+      document.getElementById('finalSummary').textContent =
+        `නිවැරදි පිළිතුරු: ${correct} / ${QUESTIONS.length} • Final Score: ${scoreToSave} / 100`;
+
+      await saveScoreToSheet(scoreToSave);
+    }
+
+    async function saveScoreToSheet(score) {
+      const status = document.getElementById('status');
+      if (!sess || !sess.apiUrl) {
+        status.textContent = 'Session නොමැති නිසා sheet එකට save නොවුණි.';
+        return;
+      }
+      if (score === 0) {
+        status.textContent = 'Score එක 0 බැවින් පරණ marks overwrite නොකරන ලදී. නැවත play කරන්න.';
+        return;
+      }
+      status.textContent = 'Scores sheet එකට save වෙමින්...';
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const key = params.get('key') || sess.activityKey || ACTIVITY_KEY;
+        const res = await fetch(sess.apiUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'saveScore',
+            studentId: sess.studentId,
+            studentName: sess.studentName,
+            password: sess.password,
+            activityKey: key,
+            score
+          })
+        });
+        const data = await res.json();
+        status.textContent = data.ok
+          ? `Saved! Total XP: ${data.totalXP} • Rank: ${data.rankTier}`
+          : `Error: ${data.error || 'Save failed'}`;
+      } catch (e) {
+        status.textContent = 'Network error: ' + e.message;
+      }
     }
   </script>
 </body>
